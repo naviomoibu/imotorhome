@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v5</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v6</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -81,6 +81,8 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 <h2>Adicionar</h2>
 <div class="row"><select id="tp" style="flex:1"></select><button class="p" id="add">Adicionar</button></div>
 <div class="sm" id="msg" style="color:#e04040;white-space:pre-wrap"></div>
+<h2>Preço e consumo do projeto</h2>
+<div class="sm" id="psum" style="white-space:pre-wrap"></div>
 <h2>Filtro por tags</h2>
 <div class="g"><label>Tipo<select id="ft"></select></label><label>Cômodo<select id="fc"></select></label></div>
 <div class="row seg" id="fm" style="margin-top:6px"><button data-m="e" aria-pressed="true" title="Tipo E cômodo">E</button><button data-m="o" aria-pressed="false" title="Tipo OU cômodo">OU</button></div>
@@ -98,6 +100,10 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 <div class="g" style="margin-top:8px"><label>Frente<select id="f_f"><option value="z">Para a frente</option><option value="l">Para a esquerda</option><option value="b">Para o fundo</option><option value="r">Para a direita</option></select></label>
 <label>Tampo<select id="f_top"><option value="b">Cor do móvel</option><option value="w">Madeira</option></select></label></div>
 <div class="g" style="margin-top:8px"><label>Tipo<select id="f_ti"></select></label><label>Cômodo<select id="f_co"></select></label></div>
+<div class="cap">Preço e consumo</div>
+<div class="g3"><label>Preço un. (R$)<input type="number" id="f_pr" step="1" min="0"></label><label>Consumo (W)<input type="number" id="f_cw" step="1" min="0"></label><label>Geração (W)<input type="number" id="f_gw" step="1" min="0"></label></div>
+<div class="g" style="margin-top:6px"><label>Quantidade<input type="number" id="f_qt" step="1" min="1"></label><label>Origem do valor<select id="f_fs"><option value="">Padrão</option><option value="planilha">Planilha</option><option value="estimativa">Estimativa</option><option value="cotacao">Cotação</option></select></label><label style="grid-column:1/3">Fornecedor<input type="text" id="f_fo"></label></div>
+<div class="sm" id="f_prh"></div>
 <div class="row"><button id="fl">Apoiar no piso</button><button id="dup">Duplicar</button><button id="del" class="dn">Excluir</button></div>
 <details class="adv"><summary>Avançado</summary>
 <div class="g3"><label title="Giro vertical (°)">Giro (°)<input type="number" id="f_ry" step="15"></label><label title="Inclinar para a frente (°)">Incl. frente (°)<input type="number" id="f_rx" step="15"></label><label title="Inclinar de lado (°)">Incl. lado (°)<input type="number" id="f_rz" step="15"></label></div>
@@ -213,6 +219,34 @@ var TYPES={base:{n:'Armário baixo',w:.6,d:.6,h:.9,y:0},tower:{n:'Torre',w:.6,d:
   tklimpa:{n:'Caixa de água limpa 80L',w:1.16,d:.45,h:.17,y:0,u:'h'},tkcinza:{n:'Caixa de água cinza',w:.9,d:.4,h:.2,y:0,u:'h'},tknegra:{n:'Caixa de água negra',w:.9,d:.4,h:.2,y:0,u:'h'},pump:{n:'Bomba pressurizadora 12V',w:.21,d:.13,h:.11,y:0,u:'h'},heater:{n:'Aquecedor de água a gás',w:.45,d:.14,h:.3,y:.5,u:'h'},boiler:{n:'Boiler automotivo 10L',w:.51,d:.45,h:.3,y:0,u:'h'},filter:{n:'Filtro de entrada',w:.12,d:.12,h:.3,y:0,u:'h'}};
 var TIPOS=['Infraestrutura','Elétrica','Hidráulica','Móvel','Eletrodoméstico','Segurança'],COMODOS=['Geral','Cozinha','Banheiro','Cabine','Quarto','Sala','Externo','Garagem','Usina'];
 var TAGS={base:['Móvel','Cozinha'],tower:['Móvel','Cozinha'],upper:['Móvel','Cozinha'],sink:['Hidráulica','Cozinha'],cook:['Eletrodoméstico','Cozinha'],splash:['Infraestrutura','Cozinha'],shelf:['Móvel','Geral'],shower:['Hidráulica','Banheiro'],cushion:['Móvel','Sala'],pillow:['Móvel','Quarto'],tv:['Eletrodoméstico','Sala'],skylight:['Elétrica','Externo'],solar:['Elétrica','Externo'],door:['Infraestrutura','Geral'],skeleton:['',''],dog:['',''],cat:['',''],potty:['Eletrodoméstico','Banheiro'],bat:['Elétrica','Usina'],bat200:['Elétrica','Usina'],inv:['Elétrica','Usina'],mppt:['Elétrica','Usina'],dcdc:['Elétrica','Usina'],quadro:['Elétrica','Usina'],tklimpa:['Hidráulica','Geral'],tkcinza:['Hidráulica','Geral'],tknegra:['Hidráulica','Geral'],pump:['Hidráulica','Geral'],heater:['Hidráulica','Banheiro'],boiler:['Hidráulica','Geral'],filter:['Hidráulica','Geral']};
+var REF={
+sink:{pr:250,fs:'estimativa',nt:'Cuba inox 35×35×14 (planilha, marcada como estimada)'},
+shower:{pr:200,fs:'estimativa',nt:'Ducha manual com barra (planilha, marcada como estimada)'},
+tv:{pr:1500,fs:'planilha',nt:'TV 12V (planilha, item opcional)'},
+skylight:{pr:591,fo:'Camper Soul',fs:'planilha',nt:'Claraboia 12V com ventilador e exaustor (planilha)'},
+solar:{pr:344,gw:160,fo:'RenePV',fs:'planilha',nt:'Painel solar 160 W por unidade (planilha). Ajuste a quantidade se a peça representar vários painéis'},
+inv:{pr:359,fo:'Tech-One',fs:'planilha',nt:'Inversor onda modificada 1000 W (planilha)'},
+mppt:{pr:840,fo:'Solar Brasil (SRNE ML2440)',fs:'planilha',nt:'Controlador de carga 40 A (planilha)'},
+dcdc:{pr:1401,fo:'Equiparia',fs:'planilha',nt:'DC-DC Usina 60 A (planilha)'},
+pump:{pr:820,fo:'Seaflo',fs:'planilha',nt:'Bomba d\'água 12V 3 GPM (planilha)'},
+potty:{pr:590,fo:'Camper Soul',fs:'planilha',nt:'Vaso químico Porta Potti (planilha)'},
+heater:{pr:600,fo:'Lorenzetti / Komeco',fs:'planilha',nt:'Aquecedor de passagem 7 L (planilha)'}
+};
+var NOPRICE=['skeleton','dog','cat'];
+function effNum(it,k){if(it[k]!=null&&isFinite(it[k]))return +it[k];var r=REF[it.t];return r&&r[k]!=null?r[k]:null}
+function qtOf(it){var q=+it.qt;return q>0?q:1}
+function srcOf(it){return it.fs||((REF[it.t]||{}).fs)||''}
+function money(n){return 'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:2})}
+function pfui(it){var R=REF[it.t]||{};
+  ['pr','cw','gw','qt'].forEach(function(k){var e=$('f_'+k);e.value=it[k]!=null?it[k]:'';e.placeholder=R[k]!=null?String(R[k]):(k==='qt'?'1':'')});
+  $('f_fo').value=it.fo||'';$('f_fo').placeholder=R.fo||'';$('f_fs').value=it.fs||'';
+  var tx=[];if(R.nt&&it.pr==null)tx.push('Valor padrão: '+R.nt+'.');else if(!R.pr&&it.pr==null)tx.push('Sem preço de referência para este tipo: preencha se souber.');
+  var p=effNum(it,'pr');if(p!=null)tx.push('Total desta peça: '+money(p*qtOf(it))+(qtOf(it)>1?' ('+qtOf(it)+' un.)':'')+(srcOf(it)==='estimativa'?' · estimativa':'')+'.');
+  $('f_prh').textContent=tx.join(' ')}
+function psum(){var n=0,np=0,tot=0,est=0,nc=0,cw=0,ng=0,gw=0;
+  items.forEach(function(it){if(NOPRICE.indexOf(it.t)>=0)return;n++;var q=qtOf(it),p=effNum(it,'pr'),c=effNum(it,'cw'),g=effNum(it,'gw');
+    if(p!=null){np++;tot+=p*q;if(srcOf(it)==='estimativa')est++}if(c!=null){nc++;cw+=c*q}if(g!=null){ng++;gw+=g*q}});
+  $('psum').textContent='Preço: '+money(tot)+' (parcial: '+np+' de '+n+' peças têm preço'+(est?'; '+est+(est>1?' são estimativas':' é estimativa'):'')+')\nConsumo: '+Math.round(cw)+' W ('+nc+' de '+n+' peças têm consumo informado)'+(ng?'\nGeração: '+Math.round(gw)+' W':'')}
 function tagDef(it){var d=TAGS[it.t]||['',''];if(it.t==='base'&&/^Divis/i.test(it.n||'')){return ['Infraestrutura',/Banho/i.test(it.n)?'Banheiro':/Garagem/i.test(it.n)?'Garagem':'Geral']}return d}
 function tipoOf(it){return it.ti||tagDef(it)[0]}
 function comOf(it){return it.co||tagDef(it)[1]}
@@ -628,13 +662,17 @@ function fui(){
   var it=find(sel);
   if(it){var d=tagDef(it);
     fopts($('f_ti'),TIPOS,'Padrão: '+(d[0]||'nenhum'));fopts($('f_co'),COMODOS,'Padrão: '+(d[1]||'nenhum'));
-    $('f_ti').value=it.ti||'';$('f_co').value=it.co||''}
+    $('f_ti').value=it.ti||'';$('f_co').value=it.co||'';pfui(it)}
+  psum()
 }
 $('ft').onchange=function(){FT=this.value;rebuild()};
 $('fc').onchange=function(){FC=this.value;rebuild()};
 $('fm').onclick=function(e){var b=e.target.closest('button');if(b){FM=b.dataset.m;rebuild()}};
 $('fclr').onclick=function(){FT='';FC='';rebuild()};
 $('fsel').onclick=function(){var ids=items.filter(fmatch).map(function(i){return i.id});if(ids.length)setSel(ids)};
+['pr','cw','gw','qt'].forEach(function(k){$('f_'+k).onchange=function(){var it=find(sel);if(!it)return;if(this.value===''||!isFinite(+this.value))delete it[k];else it[k]=Math.max(k==='qt'?1:0,+this.value);rebuild()}});
+$('f_fo').onchange=function(){var it=find(sel);if(!it)return;var v=this.value.trim();if(v)it.fo=v;else delete it.fo;rebuild()};
+$('f_fs').onchange=function(){var it=find(sel);if(!it)return;if(this.value)it.fs=this.value;else delete it.fs;rebuild()};
 $('f_ti').onchange=function(){var it=find(sel);if(it){if(this.value)it.ti=this.value;else delete it.ti;rebuild()}};
 $('f_co').onchange=function(){var it=find(sel);if(it){if(this.value)it.co=this.value;else delete it.co;rebuild()}};
 function capL(k,L,off,d,u){var m=new THREE.MeshBasicMaterial({color:L.c}),y0=RH-.03,y1=RH-.002,c;
