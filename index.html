@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v12</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v13</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -722,10 +722,10 @@ function isoShow(it){if(!iso||it.id===sel)return true;return !!(isoSet&&isoSet[i
 function inZ(p,k){var z=wallTotal(k)+.05;return k==='b'?p[2]<=z:k==='f'?p[2]>=RD-z:k==='l'?p[0]<=z:p[0]>=RW-z}
 function inWall(l,k){return !!l.p&&l.p.some(function(p){return inZ(p,k)})}
 function wallLen(l,k){var a=l.p||[],L=0,i;for(i=1;i<a.length;i++)if(inZ(a[i-1],k)&&inZ(a[i],k))L+=Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1],a[i][2]-a[i-1][2]);return L}
-function updCut(){if(!WG)return;var p=cam.position;WALL_SIDES.forEach(function(k){var g=WG[k];if(!g)return;var out=false;if(acut&&!iso)out=k==='b'?p.z<0:k==='f'?p.z>RD:k==='l'?p.x<0:p.x>RW;g.visible=!out})}
+function updCut(){if(!WG)return;var p=cam.position;WALL_SIDES.forEach(function(k){var g=WG[k];if(!g)return;var out=false;if(acut&&!iso)out=k==='b'?p.z<0:k==='f'?p.z>RD:k==='l'?p.x<0:p.x>RW;g.visible=true;if(!!g.userData.gh!==out){g.userData.gh=out;g.traverse(function(o){if(!o.isMesh&&!o.isLineSegments)return;var m=o.material;if(!m)return;if(out){if(!m.userData.o)m.userData.o=[m.transparent,m.opacity,m.depthWrite];m.transparent=true;m.opacity=o.isMesh?.1:.25;m.depthWrite=false}else if(m.userData.o){m.transparent=m.userData.o[0];m.opacity=m.userData.o[1];m.depthWrite=m.userData.o[2];delete m.userData.o}m.needsUpdate=true})}})}
 function wsdUi(){var h=$('wsd');if(!h)return;h.innerHTML='';
   WALL_SIDES.slice().sort(function(a,b){return 'bflr'.indexOf(a)-'bflr'.indexOf(b)}).forEach(function(k){var b=document.createElement('button');b.textContent=WALL_NAMES[k];b.dataset.s=k;b.setAttribute('aria-pressed',String(!wsh[k]));h.appendChild(b)});
-  var a=document.createElement('button');a.textContent='Todas';a.dataset.s='*';a.setAttribute('aria-pressed',String(!WALL_SIDES.some(function(k){return wsh[k]})));h.appendChild(a);var c=document.createElement('button');c.textContent='Recorte automático';c.title='Esconde a parede que fica entre a câmera e a van, para ver o interior';c.dataset.s='#c';c.setAttribute('aria-pressed',String(!!acut));h.appendChild(c)}
+  var a=document.createElement('button');a.textContent='Todas';a.dataset.s='*';a.setAttribute('aria-pressed',String(!WALL_SIDES.some(function(k){return wsh[k]})));h.appendChild(a);var c=document.createElement('button');c.textContent='Recorte automático';c.title='Deixa translúcida a parede que fica entre a câmera e a van, para ver o interior';c.dataset.s='#c';c.setAttribute('aria-pressed',String(!!acut));h.appendChild(c)}
 var PNC=[['Carvalho','#d9b27c'],['Mel','#c98f55'],['Nogueira','#8a5a3b'],['Branco','#f2efe8'],['Bege','#d8c8ad'],['Verde sálvia','#9fb39a'],['Grafite','#5b6066'],['Terracota','#b8643f'],['Azul petróleo','#3f6670']];
 PNC.forEach(function(c){var b=document.createElement('button');b.title=c[0];b.setAttribute('aria-label',c[0]);b.dataset.c=c[1];b.style.cssText='width:28px;height:28px;padding:0;border-radius:50%;background:'+c[1];$('pns').appendChild(b)});
 $('pns').addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(!b)return;pnl.c=b.dataset.c;rebuild()});
