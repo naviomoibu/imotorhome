@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v6</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v7</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -657,7 +657,7 @@ function fui(){
   [].forEach.call($('fm').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.m===FM))});
   $('fm').style.display=(FT&&FC)?'':'none';
   var n=items.filter(fmatch).length;
-  $('fcount').textContent=(FT||FC)?n+' de '+items.length+' objetos neste filtro.':'Sem filtro: '+items.length+' objetos.';
+  $('fcount').textContent=(FT||FC)?n+' de '+items.length+' objetos neste filtro (os outros ficam escondidos no 3D).':'Sem filtro: '+items.length+' objetos.';
   $('fsel').disabled=!(FT||FC)||!n;
   var it=find(sel);
   if(it){var d=tagDef(it);
@@ -1013,7 +1013,7 @@ function buildExt(){
 }
 function hitX(){var h=ray.intersectObjects(xg.children,true);if(!h.length)return null;var o=h[0].object;while(o&&!o.userData.xid)o=o.parent;return o?o.userData.xid:null}
 function vis(it){var u=ucat(it);if(it.t==='skylight')return true;if(it.t==='solar')return !!(lv.x||connOn());if(!lv.i&&!connOn())return false;if(!lv.i&&u&&!lv[u])return false;return true}
-function applyLy(){var s=find(sel),ox=!!(lv.i||connOn());room.visible=ox;og.visible=ox&&!iso;dg.visible=ox&&!!dmo;hg.visible=s?vis(s):true;root.visible=true;isoSet=iso?isoIds():null;root.children.forEach(function(o){var it=find(o.userData.id);o.visible=!!it&&vis(it)&&isoShow(it)});xg.visible=xdg.visible=!!lv.x;ug.e.visible=!!lv.e;ug.h.visible=!!lv.h}
+function applyLy(){var s=find(sel),ox=!!(lv.i||connOn());room.visible=ox;og.visible=ox&&!iso&&!(FT||FC);dg.visible=ox&&!!dmo;hg.visible=s?vis(s):true;root.visible=true;isoSet=iso?isoIds():null;root.children.forEach(function(o){var it=find(o.userData.id);o.visible=!!it&&vis(it)&&isoShow(it)&&(fmatch(it)||it.id===sel)});xg.visible=xdg.visible=!!lv.x;ug.e.visible=!!lv.e;ug.h.visible=!!lv.h}
 function uiX(){
   var s=$('xsel');s.innerHTML='';var o0=document.createElement('option');o0.value='';o0.textContent='Nenhuma parte selecionada';o0.selected=xs===null;s.appendChild(o0);PARTS.forEach(function(p){var o=document.createElement('option');o.value=p[0];o.textContent=p[1];if(p[0]===xs)o.selected=true;s.appendChild(o)});
   [].forEach.call($('ly').children,function(b){b.setAttribute('aria-pressed',String(!!lv[b.dataset.l]))});$('lyx').hidden=!lv.x;
