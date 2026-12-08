@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v8</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v9</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -124,7 +124,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 <div class="sm help" hidden>Ligue quantas camadas quiser: elas se sobrepõem.</div>
 <div class="row seg" id="ly"><button data-l="i">Interna</button><button data-l="x">Externa</button><button data-l="e">Elétrica</button><button data-l="h">Hidráulica</button></div>
 <div class="row" id="lyx" hidden><button id="xdo">Abrir portas</button></div>
-<h2>Paredes</h2><div class="sm">Clique numa parede para isolar: aparecem só ela e o que está ligado a ela (peças, fios e canos). Clique de novo, ou em "Ver tudo", para voltar.</div><div class="row seg" id="iso" style="margin-top:6px"><button data-i="b">Esquerda</button><button data-i="f">Direita</button><button data-i="l">Fundo</button><button data-i="r">Cabine</button><button data-i="">Ver tudo</button></div><div id="wl" hidden></div><div class="cap">Corte da parede <b id="wcutn"></b>, de fora para dentro</div>
+<h2>Paredes</h2><div class="sm">Clique numa parede para isolar: aparecem só ela e o que está ligado a ela (peças, fios e canos). Clique de novo, ou em "Ver tudo", para voltar.</div><div class="row seg" id="iso" style="margin-top:6px"><button data-i="b">Esquerda</button><button data-i="f">Direita</button><button data-i="l">Fundo</button><button data-i="r">Cabine</button><button data-i="">Ver tudo</button></div><div class="cap">Mostrar na parede</div><div class="row" id="wvis"></div><div id="wl" hidden></div><div class="cap">Corte da parede <b id="wcutn"></b>, de fora para dentro</div>
 <div id="wcut"></div>
 <div class="sm" id="isoh" style="font-weight:600"></div>
 <div class="sm" id="isol" style="white-space:pre-wrap"></div>
@@ -251,7 +251,7 @@ function tagDef(it){var d=TAGS[it.t]||['',''];if(it.t==='base'&&/^Divis/i.test(i
 function tipoOf(it){return it.ti||tagDef(it)[0]}
 function comOf(it){return it.co||tagDef(it)[1]}
 function ucat(it){return (TYPES[it.t]||{}).u||''}
-var uid=0,items=[],RW=3.1,RD=1.78,RH=1.9,WT={l:0,b:0,r:0,f:0,fl:0,ce:0},WALL_SIDES=['b','f','l','r'],WALL_NAMES={b:'Esquerda',f:'Direita',l:'Fundo',r:'Cabine'},WALL_DEFAULT=[{n:'Manta térmica',cm:2.5,c:'#72b7b0',fn:'isolamento',on:1},{n:'Ripa / espaço técnico',cm:2,c:'#d8ab62',fn:'passagem_técnica',on:1},{n:'Painel de acabamento',cm:.6,c:'#d18d55',fn:'acabamento',on:1}],WALLS={},wallSide='b',wv=1,sel=null,ms=[],wl={l:0,b:0,r:0,f:0},ru=0,dmo=1,ly='',lv={i:1,x:0,e:0,h:0},XT=['solar','skylight'],xo=0,xs=null,xm=0,mz=[],xt=1,xa=.28,md=0,mp=null,mc=null,msn=1,UT={e:[],h:[]},UM2={e:10,h:10},ot=0,oa=.22,um=0,ucur=[],uA=null,selU=null,uS=[],usn=1;
+var uid=0,items=[],RW=3.1,RD=1.78,RH=1.9,WT={l:0,b:0,r:0,f:0,fl:0,ce:0},WALL_SIDES=['b','f','l','r'],WALL_NAMES={b:'Esquerda',f:'Direita',l:'Fundo',r:'Cabine'},WALL_DEFAULT=[{n:'Manta térmica',cm:2.5,c:'#72b7b0',fn:'isolamento',on:1},{n:'Ripa / espaço técnico',cm:2,c:'#d8ab62',fn:'passagem_técnica',on:1},{n:'Painel de acabamento',cm:.6,c:'#d18d55',fn:'acabamento',on:1}],WALLS={},wallSide='b',wv=1,wfun=1,whl={},sel=null,ms=[],wl={l:0,b:0,r:0,f:0},ru=0,dmo=1,ly='',lv={i:1,x:0,e:0,h:0},XT=['solar','skylight'],xo=0,xs=null,xm=0,mz=[],xt=1,xa=.28,md=0,mp=null,mc=null,msn=1,UT={e:[],h:[]},UM2={e:10,h:10},ot=0,oa=.22,um=0,ucur=[],uA=null,selU=null,uS=[],usn=1;
 function mk(t,x,z,o){var T=TYPES[t],it={id:++uid,t:t,n:T.n,x:x,z:z,w:T.w,d:T.d,h:T.h,y:T.y,f:'z',top:'b',pal:0};for(var k in o)it[k]=o[k];return it}
 function defaults(){
   uid=0;RW=3.10;RD=1.78;RH=1.90;WT=cleanWT(null);
@@ -295,13 +295,13 @@ var iso='',isoLv=null,wS=[],lcn=0,isoP=0;
 function wk(k){return iso?(k===iso?1:0):1}
 var isoSet=null;
 var AB=null,lastIJ='';
-try{var s=JSON.parse(localStorage.getItem('cozinha-van-v3')||'null');if(s&&s.items){if(s.ab&&isFinite(s.ab.x0)&&isFinite(s.ab.z1)&&isFinite(s.ab.y1))AB=s.ab;items=s.items;items.forEach(function(i){if(/^Revestimento/.test(i.n))i.n=i.n.replace('Revestimento','Janela')});RW=s.RW;RD=s.RD;RH=s.RH||1.9;WT=cleanWT(s.WT);if(s.walls){WALLS={};WALL_SIDES.forEach(function(k){WALLS[k]=cleanLayers(s.walls[k])})}else{WALLS={};WALL_SIDES.forEach(function(k){var old=(s.WT&&+s.WT[k])||0;WALLS[k]=cloneLayers(WALL_DEFAULT);var total=5.1;if(old>0)WALLS[k].forEach(function(x){x.cm=x.cm/total*old*100})})}if(s.wv!=null)wv=s.wv?1:0;items.forEach(function(i){if(i.pal==null)i.pal=s.pal||0});uid=items.reduce(function(a,i){return Math.max(a,i.id)},0);if(s.wl)wl=s.wl;if(s.lv)lv=cleanLV(s.lv);else if(s.ly)lv=({i:{i:1,x:0,e:0,h:0},x:{i:0,x:1,e:0,h:0},a:{i:1,x:1,e:0,h:0},e:{i:0,x:0,e:1,h:0},h:{i:0,x:0,e:0,h:1}})[s.ly]||lv;syncLy(s.ue);if(s.mz)mz=s.mz;if(s.ut&&s.ut.e&&s.ut.h){var okU=function(l){return l&&l.c&&l.a!=null&&l.b!=null&&l.p};UT={e:s.ut.e.filter(okU),h:s.ut.h.filter(okU)}}if(s.ot!=null)ot=s.ot?1:0;if(s.oa)oa=s.oa;if(s.xt!=null)xt=s.xt;if(s.xa)xa=s.xa;if(s.xo!=null)xo=s.xo;if(s.ru!=null)ru=s.ru?1:0}else defaults()}catch(e){defaults()}
+try{var s=JSON.parse(localStorage.getItem('cozinha-van-v3')||'null');if(s&&s.items){if(s.ab&&isFinite(s.ab.x0)&&isFinite(s.ab.z1)&&isFinite(s.ab.y1))AB=s.ab;items=s.items;items.forEach(function(i){if(/^Revestimento/.test(i.n))i.n=i.n.replace('Revestimento','Janela')});RW=s.RW;RD=s.RD;RH=s.RH||1.9;WT=cleanWT(s.WT);if(s.walls){WALLS={};WALL_SIDES.forEach(function(k){WALLS[k]=cleanLayers(s.walls[k])})}else{WALLS={};WALL_SIDES.forEach(function(k){var old=(s.WT&&+s.WT[k])||0;WALLS[k]=cloneLayers(WALL_DEFAULT);var total=5.1;if(old>0)WALLS[k].forEach(function(x){x.cm=x.cm/total*old*100})})}if(s.wv!=null)wv=s.wv?1:0;if(s.fv!=null)wfun=s.fv?1:0;if(s.hl&&typeof s.hl==='object')whl=s.hl;items.forEach(function(i){if(i.pal==null)i.pal=s.pal||0});uid=items.reduce(function(a,i){return Math.max(a,i.id)},0);if(s.wl)wl=s.wl;if(s.lv)lv=cleanLV(s.lv);else if(s.ly)lv=({i:{i:1,x:0,e:0,h:0},x:{i:0,x:1,e:0,h:0},a:{i:1,x:1,e:0,h:0},e:{i:0,x:0,e:1,h:0},h:{i:0,x:0,e:0,h:1}})[s.ly]||lv;syncLy(s.ue);if(s.mz)mz=s.mz;if(s.ut&&s.ut.e&&s.ut.h){var okU=function(l){return l&&l.c&&l.a!=null&&l.b!=null&&l.p};UT={e:s.ut.e.filter(okU),h:s.ut.h.filter(okU)}}if(s.ot!=null)ot=s.ot?1:0;if(s.oa)oa=s.oa;if(s.xt!=null)xt=s.xt;if(s.xa)xa=s.xa;if(s.xo!=null)xo=s.xo;if(s.ru!=null)ru=s.ru?1:0}else defaults()}catch(e){defaults()}
 if(!AB)AB=UB();lastIJ=JSON.stringify(items);
 var hist=[],redoS=[],last='';
 function ser(){return JSON.stringify({items:items,RW:RW,RD:RD,RH:RH,WT:WT,walls:WALLS,UT:UT,ab:AB})}
 last=ser();
 function commit(){var c=ser();if(c!==last){hist.push(last);if(hist.length>100)hist.shift();redoS=[];last=c}}
-function save(){syncWallWT();var ij=JSON.stringify(items);if(ij!==lastIJ){AB=UB();lastIJ=ij}commit();try{localStorage.setItem('cozinha-van-v3',JSON.stringify({ab:AB,items:items,RW:RW,RD:RD,RH:RH,WT:WT,walls:WALLS,wv:wv,wl:wl,ru:ru,lv:lv,ue:ly,xo:xo,xm:xm,xs:xs,mz:mz,ut:UT,ot:ot,oa:oa,xt:xt,xa:xa}))}catch(e){}}
+function save(){syncWallWT();var ij=JSON.stringify(items);if(ij!==lastIJ){AB=UB();lastIJ=ij}commit();try{localStorage.setItem('cozinha-van-v3',JSON.stringify({ab:AB,items:items,RW:RW,RD:RD,RH:RH,WT:WT,walls:WALLS,wv:wv,fv:wfun,hl:whl,wl:wl,ru:ru,lv:lv,ue:ly,xo:xo,xm:xm,xs:xs,mz:mz,ut:UT,ot:ot,oa:oa,xt:xt,xa:xa}))}catch(e){}}
 
 var PAL=[{body:0xf3eee4,splash:0x9db4bf,wall:0xe8dfcf,wood:0},{body:0x9fb39a,splash:0xdfe8da,wall:0xf1ece0,wood:0},{body:0xffffff,splash:0xe9c48f,wall:0xe6d3b4,wood:1}];
 var el=$('c'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50);
@@ -407,8 +407,8 @@ function buildRoom(){
   var f=new THREE.Mesh(new THREE.PlaneGeometry(RW,RD),M.floor);f.rotation.x=-Math.PI/2;f.position.set(RW/2,u.y0,RD/2);room.add(f);
   // com a camada ligada, a parede é só a casca externa e a espessura é a parte interna dela; desligada, a parede sólida vai até a face útil
   wS=[];lcn=0;var F=.012;
-  [['l',-F,0,0,RH,-F,RD+F],['b',0,RW,0,RH,-F,0],['r',RW,RW+F,0,RH,-F,RD+F],['f',0,RW,0,RH,RD,RD+F]].forEach(function(a){if(wk(a[0]))slabC(a[1],a[2],a[3],a[4],a[5],a[6],iso?M.funI:M.fun,M.fune,a[0])});
-  if(sh){var i=.002;WALL_SIDES.forEach(function(k){var off=0;(WALLS[k]||[]).forEach(function(L){var d=L.cm/100;if(L.on&&d>0&&wk(k)){var mat=new THREE.MeshBasicMaterial({color:L.c,transparent:true,opacity:iso?.2:.1,depthWrite:false}),edge=new THREE.LineBasicMaterial({color:L.c,transparent:true,opacity:.9});if(k==='l')slab(off,u.x0,i,RH-i,i,RD-i,mat,edge);if(k==='r')slab(RW-off-d,RW-off,i,RH-i,i,RD-i,mat,edge);if(k==='b')slabC(u.x0,u.x1,i,RH-i,off,off+d,mat,edge,'b');if(k==='f')slabC(u.x0,u.x1,i,RH-i,RD-off-d,RD-off,mat,edge,'f')}if(iso&&k===iso&&L.on&&d>0)capL(k,L,off,d,u);off+=d})});slab(u.x0,u.x1,i,u.y0,u.z0,u.z1,SLM,SLE);slab(u.x0,u.x1,u.y1,RH-i,u.z0,u.z1,SLC,SLE)}
+  [['l',-F,0,0,RH,-F,RD+F],['b',0,RW,0,RH,-F,0],['r',RW,RW+F,0,RH,-F,RD+F],['f',0,RW,0,RH,RD,RD+F]].forEach(function(a){if(wfun&&wk(a[0]))slabC(a[1],a[2],a[3],a[4],a[5],a[6],iso?M.funI:M.fun,M.fune,a[0])});
+  if(sh){var i=.002;WALL_SIDES.forEach(function(k){var off=0;(WALLS[k]||[]).forEach(function(L){var d=L.cm/100;if(L.on&&d>0&&wk(k)&&!whl[L.n]){var mat=new THREE.MeshBasicMaterial({color:L.c,transparent:true,opacity:iso?.2:.1,depthWrite:false}),edge=new THREE.LineBasicMaterial({color:L.c,transparent:true,opacity:.9});if(k==='l')slab(off,u.x0,i,RH-i,i,RD-i,mat,edge);if(k==='r')slab(RW-off-d,RW-off,i,RH-i,i,RD-i,mat,edge);if(k==='b')slabC(u.x0,u.x1,i,RH-i,off,off+d,mat,edge,'b');if(k==='f')slabC(u.x0,u.x1,i,RH-i,RD-off-d,RD-off,mat,edge,'f')}if(iso&&k===iso&&L.on&&d>0&&!whl[L.n])capL(k,L,off,d,u);off+=d})});slab(u.x0,u.x1,i,u.y0,u.z0,u.z1,SLM,SLE);slab(u.x0,u.x1,u.y1,RH-i,u.z0,u.z1,SLC,SLE)}
   buildRuler();
 }
 var marks=[],lbls=[],lblC={},RB=.12,BY=.03;
@@ -695,7 +695,13 @@ function isoShow(it){if(!iso||it.id===sel)return true;return !!(isoSet&&isoSet[i
 function inZ(p,k){var z=wallTotal(k)+.05;return k==='b'?p[2]<=z:k==='f'?p[2]>=RD-z:k==='l'?p[0]<=z:p[0]>=RW-z}
 function inWall(l,k){return !!l.p&&l.p.some(function(p){return inZ(p,k)})}
 function wallLen(l,k){var a=l.p||[],L=0,i;for(i=1;i<a.length;i++)if(inZ(a[i-1],k)&&inZ(a[i],k))L+=Math.hypot(a[i][0]-a[i-1][0],a[i][1]-a[i-1][1],a[i][2]-a[i-1][2]);return L}
-function wcutUi(){var sd=iso||wallSide,a=(WALLS[sd]||[]).filter(function(L){return L.on&&L.cm>0}),bx=$('wcut');bx.innerHTML='';$('wcutn').textContent=WALL_NAMES[sd]+' · '+String(parseFloat((wallTotal(sd)*100).toFixed(2))).replace('.',',')+' cm';
+function wvisUi(){var h=$('wvis');if(!h)return;h.innerHTML='';var seen={};
+  function btn(lbl,tt,on,k){var b=document.createElement('button');b.textContent=lbl;b.title=tt;b.dataset.v=k;b.setAttribute('aria-pressed',String(!!on));h.appendChild(b)}
+  btn('Funilaria','Chapa externa da van',wfun,'#f');
+  WALL_SIDES.forEach(function(sd){(WALLS[sd]||[]).forEach(function(L){if(L.on&&L.cm>0&&!seen[L.n]){seen[L.n]=1;btn(L.n.split(/[ \/]/)[0],L.n,!whl[L.n],L.n)}})});
+  btn('Régua','Réguas de medida nas paredes',ru,'#r')}
+$('wvis').addEventListener('click',function(e){var b=e.target.closest('button[data-v]');if(!b)return;var k=b.dataset.v;if(k==='#f')wfun=wfun?0:1;else if(k==='#r')ru=ru?0:1;else{if(whl[k])delete whl[k];else whl[k]=1}rebuild()});
+function wcutUi(){wvisUi();var sd=iso||wallSide,a=(WALLS[sd]||[]).filter(function(L){return L.on&&L.cm>0}),bx=$('wcut');bx.innerHTML='';$('wcutn').textContent=WALL_NAMES[sd]+' · '+String(parseFloat((wallTotal(sd)*100).toFixed(2))).replace('.',',')+' cm';
   function seg(t,bg,w,col){var d=document.createElement('div');d.textContent=t;d.style.background=bg;d.style.flex=w+' 0 0';if(col)d.style.color=col;bx.appendChild(d);return d}
   seg('Funilaria','#8d9aa6',1.4,'#fff');a.forEach(function(L){var d=seg(L.n.split(' ')[0]+' '+String(L.cm).replace('.',','),L.c,Math.max(1,L.cm/1.2));d.title=L.n+' · '+String(L.cm).replace('.',',')+' cm'});seg('Interior','#f4efe6',1.4)}
 function isoInfo(){var h=$('isoh'),o=$('isol');[].forEach.call($('iso').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.i===iso))});
