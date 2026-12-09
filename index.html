@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v15</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v16</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -170,6 +170,10 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 <h2 id="uptt"></h2>
 <div class="row seg" id="uty" hidden><button data-t="e">Elétrica</button><button data-t="h">Hidráulica</button></div>
 <div class="sm" id="uptxt"></div><label style="margin-top:6px">Distância máxima sem canaleta (cm)<input type="number" id="unr" min="10" max="1000" step="10"></label>
+<h2>Canaletas (dentro da parede)</h2><div class="sm">Ficam no espaço técnico da parede (camada Ripa), entre a manta e o painel. Vertical vai do piso ao teto; horizontal corre a parede inteira. Canaletas que se cruzam ou se encontram num canto formam um caminho.</div>
+<div class="g" style="margin-top:6px"><label>Parede<select id="cnk"><option value="b">Esquerda</option><option value="f">Direita</option><option value="l">Fundo</option><option value="r">Cabine</option></select></label><label>Direção<select id="cno"><option value="v">Vertical</option><option value="h">Horizontal</option></select></label></div>
+<label id="cnpl" style="margin-top:6px"><span id="cnpt">Posição (cm)</span><input type="number" id="cnp" step="1" min="0"></label>
+<div class="row"><button id="cnadd">+ Adicionar canaleta</button></div><div id="cnl"></div>
 <div class="row"><button id="ut">✏ Conector</button><button id="uf">Cancelar</button><button id="usn">Encaixar</button></div>
 <div class="sm" id="uh"></div>
 <h2>Conector selecionado</h2>
@@ -292,16 +296,16 @@ function cleanLayers(a){if(!Array.isArray(a)||!a.length)return cloneLayers(WALL_
 function wallTotal(k){return (WALLS[k]||[]).reduce(function(a,x){return a+x.cm/100},0)}
 function syncWallWT(){WALL_SIDES.forEach(function(k){WT[k]=wallTotal(k)})}
 var iso='',isoLv=null,wS=[],lcn=0,isoP=0;
-var wsh={},pnl={t:'ripado',c:'#c98f55'},acut=1,WG={},SG=null;function wk(k){return iso?(k===iso?1:0):(wsh[k]?0:1)}
+var UNR=1,CN=[],wsh={},pnl={t:'ripado',c:'#c98f55'},acut=1,WG={},SG=null;function wk(k){return iso?(k===iso?1:0):(wsh[k]?0:1)}
 var isoSet=null;
 var AB=null,lastIJ='';
-try{var s=JSON.parse(localStorage.getItem('cozinha-van-v3')||'null');if(s&&s.items){if(s.ab&&isFinite(s.ab.x0)&&isFinite(s.ab.z1)&&isFinite(s.ab.y1))AB=s.ab;items=s.items;items.forEach(function(i){if(/^Revestimento/.test(i.n))i.n=i.n.replace('Revestimento','Janela')});RW=s.RW;RD=s.RD;RH=s.RH||1.9;WT=cleanWT(s.WT);if(s.walls){WALLS={};WALL_SIDES.forEach(function(k){WALLS[k]=cleanLayers(s.walls[k])})}else{WALLS={};WALL_SIDES.forEach(function(k){var old=(s.WT&&+s.WT[k])||0;WALLS[k]=cloneLayers(WALL_DEFAULT);var total=5.1;if(old>0)WALLS[k].forEach(function(x){x.cm=x.cm/total*old*100})})}if(s.wv!=null)wv=s.wv?1:0;if(s.fv!=null)wfun=s.fv?1:0;if(s.wsh&&typeof s.wsh==='object')wsh=s.wsh;if(s.pnl&&s.pnl.t&&/^#[0-9a-f]{6}$/i.test(s.pnl.c||''))pnl=s.pnl;if(s.ac!=null)acut=s.ac?1:0;if(s.unr>0)UNR=s.unr;if(s.hl&&typeof s.hl==='object')whl=s.hl;items.forEach(function(i){if(i.pal==null)i.pal=s.pal||0});uid=items.reduce(function(a,i){return Math.max(a,i.id)},0);if(s.wl)wl=s.wl;if(s.lv)lv=cleanLV(s.lv);else if(s.ly)lv=({i:{i:1,x:0,e:0,h:0},x:{i:0,x:1,e:0,h:0},a:{i:1,x:1,e:0,h:0},e:{i:0,x:0,e:1,h:0},h:{i:0,x:0,e:0,h:1}})[s.ly]||lv;syncLy(s.ue);if(s.mz)mz=s.mz;if(s.ut&&s.ut.e&&s.ut.h){var okU=function(l){return l&&l.c&&l.a!=null&&l.b!=null&&l.p};UT={e:s.ut.e.filter(okU),h:s.ut.h.filter(okU)}}if(s.ot!=null)ot=s.ot?1:0;if(s.oa)oa=s.oa;if(s.xt!=null)xt=s.xt;if(s.xa)xa=s.xa;if(s.xo!=null)xo=s.xo;if(s.ru!=null)ru=s.ru?1:0}else defaults()}catch(e){defaults()}
+try{var s=JSON.parse(localStorage.getItem('cozinha-van-v3')||'null');if(s&&s.items){if(s.ab&&isFinite(s.ab.x0)&&isFinite(s.ab.z1)&&isFinite(s.ab.y1))AB=s.ab;items=s.items.filter(function(i){return i.t!=='canal'});items.forEach(function(i){if(/^Revestimento/.test(i.n))i.n=i.n.replace('Revestimento','Janela')});RW=s.RW;RD=s.RD;RH=s.RH||1.9;WT=cleanWT(s.WT);if(s.walls){WALLS={};WALL_SIDES.forEach(function(k){WALLS[k]=cleanLayers(s.walls[k])})}else{WALLS={};WALL_SIDES.forEach(function(k){var old=(s.WT&&+s.WT[k])||0;WALLS[k]=cloneLayers(WALL_DEFAULT);var total=5.1;if(old>0)WALLS[k].forEach(function(x){x.cm=x.cm/total*old*100})})}if(s.wv!=null)wv=s.wv?1:0;if(s.fv!=null)wfun=s.fv?1:0;if(s.wsh&&typeof s.wsh==='object')wsh=s.wsh;if(s.pnl&&s.pnl.t&&/^#[0-9a-f]{6}$/i.test(s.pnl.c||''))pnl=s.pnl;if(s.ac!=null)acut=s.ac?1:0;if(s.unr>0)UNR=s.unr;if(Array.isArray(s.cn))CN=s.cn.filter(function(c){return c&&WALL_NAMES[c.k]&&(c.o==='v'||c.o==='h')&&isFinite(c.p)});if(s.hl&&typeof s.hl==='object')whl=s.hl;items.forEach(function(i){if(i.pal==null)i.pal=s.pal||0});uid=items.reduce(function(a,i){return Math.max(a,i.id)},0);if(s.wl)wl=s.wl;if(s.lv)lv=cleanLV(s.lv);else if(s.ly)lv=({i:{i:1,x:0,e:0,h:0},x:{i:0,x:1,e:0,h:0},a:{i:1,x:1,e:0,h:0},e:{i:0,x:0,e:1,h:0},h:{i:0,x:0,e:0,h:1}})[s.ly]||lv;syncLy(s.ue);if(s.mz)mz=s.mz;if(s.ut&&s.ut.e&&s.ut.h){var okU=function(l){return l&&l.c&&l.a!=null&&l.b!=null&&l.p};UT={e:s.ut.e.filter(okU),h:s.ut.h.filter(okU)}}if(s.ot!=null)ot=s.ot?1:0;if(s.oa)oa=s.oa;if(s.xt!=null)xt=s.xt;if(s.xa)xa=s.xa;if(s.xo!=null)xo=s.xo;if(s.ru!=null)ru=s.ru?1:0}else defaults()}catch(e){defaults()}
 if(!AB)AB=UB();lastIJ=JSON.stringify(items);
 var hist=[],redoS=[],last='';
 function ser(){return JSON.stringify({items:items,RW:RW,RD:RD,RH:RH,WT:WT,walls:WALLS,UT:UT,ab:AB})}
 last=ser();
 function commit(){var c=ser();if(c!==last){hist.push(last);if(hist.length>100)hist.shift();redoS=[];last=c}}
-function save(){syncWallWT();var ij=JSON.stringify(items);if(ij!==lastIJ){AB=UB();lastIJ=ij}commit();try{localStorage.setItem('cozinha-van-v3',JSON.stringify({ab:AB,items:items,RW:RW,RD:RD,RH:RH,WT:WT,walls:WALLS,wv:wv,fv:wfun,hl:whl,wsh:wsh,pnl:pnl,ac:acut,unr:UNR,wl:wl,ru:ru,lv:lv,ue:ly,xo:xo,xm:xm,xs:xs,mz:mz,ut:UT,ot:ot,oa:oa,xt:xt,xa:xa}))}catch(e){}}
+function save(){syncWallWT();var ij=JSON.stringify(items);if(ij!==lastIJ){AB=UB();lastIJ=ij}commit();try{localStorage.setItem('cozinha-van-v3',JSON.stringify({ab:AB,items:items,RW:RW,RD:RD,RH:RH,WT:WT,walls:WALLS,wv:wv,fv:wfun,hl:whl,wsh:wsh,pnl:pnl,ac:acut,unr:UNR,cn:CN,wl:wl,ru:ru,lv:lv,ue:ly,xo:xo,xm:xm,xs:xs,mz:mz,ut:UT,ot:ot,oa:oa,xt:xt,xa:xa}))}catch(e){}}
 
 var PAL=[{body:0xf3eee4,splash:0x9db4bf,wall:0xe8dfcf,wood:0},{body:0x9fb39a,splash:0xdfe8da,wall:0xf1ece0,wood:0},{body:0xffffff,splash:0xe9c48f,wall:0xe6d3b4,wood:1}];
 var el=$('c'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50);
@@ -434,9 +438,9 @@ function buildRoom(){
   var f=new THREE.Mesh(new THREE.PlaneGeometry(RW,RD),M.floor);f.rotation.x=-Math.PI/2;f.position.set(RW/2,u.y0,RD/2);room.add(f);
   // com a camada ligada, a parede é só a casca externa e a espessura é a parte interna dela; desligada, a parede sólida vai até a face útil
   wS=[];lcn=0;var F=.012;
-  [['l',-F,0,0,RH,-F,RD+F],['b',0,RW,0,RH,-F,0],['r',RW,RW+F,0,RH,-F,RD+F],['f',0,RW,0,RH,RD,RD+F]].forEach(function(a){if(wfun&&wk(a[0])){SG=WG[a[0]];slabC(a[1],a[2],a[3],a[4],a[5],a[6],iso?M.funI:M.fun,M.fune,a[0]);SG=null}});
+  [['l',-F,0,0,RH,-F,RD+F],['b',0,RW,0,RH,-F,0],['r',RW,RW+F,0,RH,-F,RD+F],['f',0,RW,0,RH,RD,RD+F]].forEach(function(a){if(wfun&&wk(a[0])){SG=WG[a[0]];slabC(a[1],a[2],a[3],a[4],a[5],a[6],new THREE.MeshStandardMaterial({color:0xeeeeea,roughness:.5,metalness:.15}),new THREE.LineBasicMaterial({color:0x3b4752,transparent:true,opacity:.95}),a[0]);SG=null}});
   if(sh){var i=.002;WALL_SIDES.forEach(function(k){var off=0;SG=WG[k];(WALLS[k]||[]).forEach(function(L){var d=L.cm/100;if(L.on&&d>0&&wk(k)&&!whl[L.n]){layerDraw(k,L,off,d,u,i)}if(iso&&k===iso&&L.on&&d>0&&!whl[L.n])capL(k,L,off,d,u);off+=d});SG=null});slab(u.x0,u.x1,i,u.y0,u.z0,u.z1,SLM,SLE);slab(u.x0,u.x1,u.y1,RH-i,u.z0,u.z1,SLC,SLE)}
-  buildRuler();
+  drawCanals();buildRuler();
 }
 var marks=[],lbls=[],lblC={},RB=.12,BY=.03;
 function lbl(t){var k=lblC[t];if(!k){var c=document.createElement('canvas');c.width=128;c.height=64;var g=c.getContext('2d');g.fillStyle='#fff';g.font='bold 42px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,64,34);k=lblC[t]=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,side:THREE.DoubleSide,depthWrite:false})}return k}
@@ -669,7 +673,7 @@ function rebuild(){
   setMarks(find(sel));buildHandles(find(sel));buildDims();buildExt();if(iso)isoTgt();else if(!lv.x)tgt.set(RW/2,.9,RD/2);else tgt.set(2.4,.3,K.ZC);place();applyLy();save();ui();uiX();
 }
 // interface
-var tp=$('tp');Object.keys(TYPES).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=TYPES[k].n;tp.appendChild(o)});
+var tp=$('tp');Object.keys(TYPES).forEach(function(k){if(k==='canal')return;var o=document.createElement('option');o.value=k;o.textContent=TYPES[k].n;tp.appendChild(o)});
 var FIELDS=['w','d','h','y','x','z'];
 function r1(v){return Math.round(v*100)}
 function ui(){tabSync();wtUi();uiX();uiM();uiU();drawU();$('otp').hidden=!lv.i&&!connOn();$('trp').hidden=!lv.i&&!connOn();$('otr').setAttribute('aria-pressed',String(!!ot));$('oop').value=Math.round(oa*100);$('oop').disabled=!ot;$('oov').textContent=Math.round(oa*100)+'%';
@@ -1152,13 +1156,21 @@ function sumU(k){var g={},out=[];UT[k].forEach(function(l){var x=lenOf(l);if(!x)
   Object.keys(g).forEach(function(m){var q=g[m],c=q.t*(1+UM2[k]/100);out.push(m+': '+q.n+(q.n>1?' conectores':' conector')+' · '+f2(q.t)+' · com margem '+f2(c)+' → comprar '+buyTxt(k,c))});return out}
 function listU(k){var out=[(k==='e'?'ELÉTRICA':'HIDRÁULICA')+' — lista de material',''];UT[k].forEach(function(l){var x=lenOf(l);if(x)out.push((routeValid(l)?'':'⚠ ROTA FORA DA CAMADA TÉCNICA OU DA CANALETA · ')+l.c+(l.via==='c'?' (pela canaleta)':'')+' | '+(l.m||UMD[k])+' | '+nameOf(l.a)+' → '+nameOf(l.b)+' | '+f2(x.t)+(l.nm?' | '+l.nm:''))});out.push('','Total por material (margem de '+UM2[k]+'%):');sumU(k).forEach(function(t){out.push(t)});return out.join('\n')}
 function copyTxt(t){function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');flash('Lista copiada.')}catch(e){flash('Não foi possível copiar.')}a.remove()}try{navigator.clipboard.writeText(t).then(function(){flash('Lista copiada.')},fb)}catch(e){fb()}}
-var UNR=1;
-function canals(){var r=[];items.forEach(function(it){if(it.t!=='canal')return;var b=bb(it),ex=[b[1]-b[0],b[3]-b[2],b[5]-b[4]],ax=ex[0]>=ex[1]&&ex[0]>=ex[2]?0:(ex[1]>=ex[2]?1:2),c=[(b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2];r.push({id:it.id,b:b,ax:ax,c:c,lo:b[ax*2],hi:b[ax*2+1]})});return r}
+
+function cavOf(k){var off=0,r=null;(WALLS[k]||[]).forEach(function(L){var d=L.cm/100;if(!r&&L.fn==='passagem_técnica'&&d>1e-6)r=[off,d];off+=d});return r}
+function cnBox(c){var q=cavOf(c.k);if(!q)return null;var o=q[0],d=q[1],W=.04,P=c.p,e=.05,pp=c.k==='b'?[o,o+d]:c.k==='f'?[RD-o-d,RD-o]:c.k==='l'?[o,o+d]:[RW-o-d,RW-o];
+  if(c.k==='b'||c.k==='f')return c.o==='v'?[P-W/2,P+W/2,0,RH,pp[0],pp[1]]:[-e,RW+e,P-W/2,P+W/2,pp[0],pp[1]];
+  return c.o==='v'?[pp[0],pp[1],0,RH,P-W/2,P+W/2]:[pp[0],pp[1],P-W/2,P+W/2,-e,RD+e]}
+function canals(){var r=[];CN.forEach(function(c,i){var b=cnBox(c);if(!b)return;var ex=[b[1]-b[0],b[3]-b[2],b[5]-b[4]],ax=ex[0]>=ex[1]&&ex[0]>=ex[2]?0:(ex[1]>=ex[2]?1:2),cc=[(b[0]+b[1])/2,(b[2]+b[3])/2,(b[4]+b[5])/2];r.push({id:i,b:b,ax:ax,c:cc,lo:b[ax*2],hi:b[ax*2+1]})});return r}
+function drawCanals(){var cx=connOn();
+  CN.forEach(function(c){var m=cx?new THREE.MeshBasicMaterial({color:0x9aa7b2,transparent:true,opacity:.7,depthTest:false,depthWrite:false}):new THREE.MeshStandardMaterial({color:0x7d8a96,roughness:.5}),ed=new THREE.LineBasicMaterial({color:0x3c4650});if(!wk(c.k))return;var b=cnBox(c);if(!b)return;b=b.slice();b[0]=Math.max(0,b[0]);b[1]=Math.min(RW,b[1]);b[4]=Math.max(0,b[4]);b[5]=Math.min(RD,b[5]);SG=WG[c.k]||null;slab(b[0],b[1],b[2],b[3],b[4],b[5],m,ed);SG=null})}
+function fullCanal(A,B){var cr=canalRoute(A,B);if(!cr)return null;var a0=toCav(ctr(A)),b0=toCav(ctr(B)),s1=a0?route(a0,cr[0],.02):null,s2=b0?route(cr[cr.length-1],b0,.02):null,P=[];
+  if(a0&&s1){P.push(a0);P=P.concat(s1)}else P.push(cr[0]);P=P.concat(cr.slice(1));if(s2)P=P.concat(s2);return dd2(P)}
 function inCanal(p){var e=.045;return canals().some(function(q){var b=q.b;return p[0]>=b[0]-e&&p[0]<=b[1]+e&&p[1]>=b[2]-e&&p[1]<=b[3]+e&&p[2]>=b[4]-e&&p[2]<=b[5]+e})}
 function okP(p){return inCav(p)||inCanal(p)}
 function farU(A,B){var a=ctr(A),b=ctr(B);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>UNR}
 function cpt(q,t){var p=q.c.slice();p[q.ax]=Math.min(q.hi,Math.max(q.lo,t));return p}
-function canalRoute(A,B){var C=canals();if(!C.length)return null;var a=ctr(A),b=ctr(B),cap=UNR+.3,N=[],key={},E=[],i,j;
+function canalRoute(A,B){var C=canals();if(!C.length)return null;var a=ctr(A),b=ctr(B),cap=3,N=[],key={},E=[],i,j;
   function node(ci,t){t=Math.round(Math.min(C[ci].hi,Math.max(C[ci].lo,t))*1000)/1000;var k=ci+'_'+t;if(!(k in key)){key[k]=N.length;N.push({ci:ci,t:t,p:cpt(C[ci],t)})}return key[k]}
   function d3(p,q){return Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])}
   C.forEach(function(q,ci){node(ci,q.lo);node(ci,q.hi)});
@@ -1213,7 +1225,7 @@ function hoverU(e){cast(e);clear(upg);var oid=uObj();
   if(uA===null){if(oid)udot(upg,ctr(find(oid)),.03,umat(0xffffff,.55));return}
   var A=find(uA);if(!A)return;var last=ucur.length?ucur[ucur.length-1]:toCav(ctr(A)),to,T2=null;
   if(oid&&oid!==uA){T2=find(oid);to=toCav(ctr(T2));udot(upg,ctr(T2),.03,umat(0xffffff,.55));
-    if(farU(A,T2)){var cr=canalRoute(A,T2);if(cr){var CP=[onBox(A,cr[0])].concat(cr,[onBox(T2,cr[cr.length-1])]);drawPath(upg,CP,UC[ly],.55,.006);$('uh').textContent='Conectar a “'+T2.n+'” pela canaleta: '+fm(plen(CP))}else{drawPath(upg,[ctr(A),ctr(T2)],0xff2d2d,.7,.006);$('uh').textContent='⚠ “'+T2.n+'” está a mais de '+Math.round(UNR*100)+' cm: o caminho precisa passar por uma canaleta perto dos dois objetos. Adicione uma canaleta (aba Peça).'}return}}
+    if(farU(A,T2)){var cr=fullCanal(A,T2);if(cr){var CP=[onBox(A,cr[0])].concat(cr,[onBox(T2,cr[cr.length-1])]);drawPath(upg,CP,UC[ly],.55,.006);$('uh').textContent='Conectar a “'+T2.n+'” pela canaleta: '+fm(plen(CP))}else{drawPath(upg,[ctr(A),ctr(T2)],0xff2d2d,.7,.006);$('uh').textContent='⚠ “'+T2.n+'” está a mais de '+Math.round(UNR*100)+' cm: o caminho precisa passar por uma canaleta. Adicione canaletas na parede (aba Conectores, seção Canaletas).'}return}}
   else{to=uPoint();if(!to)return;udot(upg,to,.014,umat(0xffffff,.8))}
   var r=route(last,to,.02);
   if(r){var P=[last].concat(r);drawPath(upg,P,UC[ly],.55,.006);$('uh').textContent=(T2?'Conectar a “'+T2.n+'”: ':'Próximo trecho: ')+fm(plen(P))+' · dentro das paredes até aqui: '+fm(plen(dd2(ucur.concat(r))))}
@@ -1227,7 +1239,7 @@ function pickU(e){cast(e);var oid=uObj();
     var r=route(l,p,.01);if(!r){flash('Não há caminho dentro das paredes até esse ponto. Marque um ponto intermediário.');return}ucur=ucur.concat(r)}
   clear(upg);drawU();uiU()}
 function finishU(bid){var A=find(uA),B=find(bid);if(!A||!B)return;
-  if(farU(A,B)){var cr=canalRoute(A,B);if(!cr){flash('“'+B.n+'” está longe de “'+A.n+'” (mais de '+Math.round(UNR*100)+' cm): o fio ou cano precisa passar por uma canaleta. Adicione uma canaleta perto dos dois objetos (aba Peça).');return}
+  if(farU(A,B)){var cr=fullCanal(A,B);if(!cr){flash('“'+B.n+'” está longe de “'+A.n+'” (mais de '+Math.round(UNR*100)+' cm): o fio ou cano precisa passar por uma canaleta. Adicione canaletas na parede (aba Conectores, seção Canaletas).');return}
     var code0=nextCode(ly);UT[ly].push({c:code0,a:uA,b:bid,p:cr,nm:'',via:'c'});uA=null;ucur=[];selU=code0;clear(upg);drawU();uiU();save();flash('Conector '+code0+' criado pela canaleta: '+A.n+' → '+B.n+'.');return}
   var cur=ucur.slice();if(!cur.length)cur=[toCav(ctr(A))];
   var r=route(cur[cur.length-1],toCav(ctr(B)),.01);if(!r){flash('Não há caminho dentro das paredes até esse objeto. Marque um ponto intermediário.');return}
@@ -1235,7 +1247,7 @@ function finishU(bid){var A=find(uA),B=find(bid);if(!A||!B)return;
 function finU(){uA=null;ucur=[];clear(upg);drawU();uiU()}
 function uiU(){var on=!!ly;$('up').hidden=!on;if(!on)return;$('uty').hidden=!(lv.e&&lv.h);[].forEach.call($('uty').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.t===ly))});var nm=UN[ly],L=UT[ly];if(selU&&!findU(selU))selU=null;
   $('uptt').textContent=ly==='e'?'Elétrica':'Hidráulica';
-  $('uptxt').textContent='Cada conector liga dois objetos. Objetos próximos (até a distância abaixo) ligam direto pelo espaço técnico da parede. Objetos distantes só se ligam passando por canaletas: adicione "Canaleta" na aba Peça e posicione onde os fios e canos devem correr (ex.: do piso ao teto num canto). Canaletas que se encostam formam um caminho contínuo.';$('unr').value=Math.round(UNR*100);
+  $('uptxt').textContent='Cada conector liga dois objetos. Objetos próximos (até a distância abaixo) ligam direto pelo espaço técnico da parede. Objetos distantes só se ligam passando pelas canaletas que ficam dentro das paredes (seção Canaletas, abaixo).';cnUi();$('unr').value=Math.round(UNR*100);
   $('ut').setAttribute('aria-pressed',String(!!um));$('usn').setAttribute('aria-pressed',String(!!usn));$('uf').disabled=uA===null;$('uca').disabled=!L.length;
   $('uh').textContent=um?(uA===null?'Clique no objeto de origem. Arraste o fundo para girar a câmera. Esc sai da ferramenta.':'Origem: “'+nameOf(uA)+'”. Clique em pontos da parede para guiar o caminho e termine clicando no objeto de destino. Esc cancela.'):'Ative “Conector” e clique em um objeto de origem e depois em um de destino. “Encaixar” gruda nos pontos de conectores já feitos.';
   var s=$('usel');s.innerHTML='';var o0=document.createElement('option');o0.value='';o0.textContent='Escolher conector…';o0.selected=!selU;s.appendChild(o0);
@@ -1247,7 +1259,13 @@ function uiU(){var on=!!ly;$('up').hidden=!on;if(!on)return;$('uty').hidden=!(lv
   if(f){var P=polyOf(f.l);$('u_c').value=f.l.c;var x3=lenOf(f.l);$('u_l').value=x3?f2(x3.t):'';$('u_w').value=x3?f2(x3.w):'';$('u_r').value=x3?f2(x3.r):'';$('u_t').value=x3?f2(x3.t*(1+UM2[ly]/100))+' ('+UM2[ly]+'%) → '+buyTxt(ly,x3.t*(1+UM2[ly]/100)):'';var ms2=$('u_m');ms2.innerHTML='';UMT[ly].forEach(function(m){var o=document.createElement('option');o.value=m;o.textContent=m;if(m===(f.l.m||UMD[ly]))o.selected=true;ms2.appendChild(o)});$('u_o').value=nameOf(f.l.a);$('u_d').value=nameOf(f.l.b);if(document.activeElement!==$('u_n'))$('u_n').value=f.l.nm||''}}
 $('ut').onclick=function(){if(um)finU();else{md=0;mp=null;clearH();drawM();uiM()}um=um?0:1;clear(upg);el.style.cursor=um?'crosshair':'grab';uiU()};
 $('uf').onclick=function(){finU()};
-$('usn').onclick=function(){usn=usn?0:1;uiU()};$('unr').onchange=function(){var v=+this.value;if(isFinite(v)&&v>=10){UNR=v/100;drawU();save()}uiU()};
+$('usn').onclick=function(){usn=usn?0:1;uiU()};
+function cnPT(){var k=$('cnk').value,o=$('cno').value;$('cnpt').textContent=o==='h'?'Altura do piso (cm)':(k==='b'||k==='f'?'Posição: cm a partir do Fundo':'Posição: cm a partir da Esquerda')}
+function cnUi(){cnPT();var h=$('cnl');h.innerHTML='';if(!CN.length){h.innerHTML='<div class="sm">Nenhuma canaleta ainda.</div>';return}
+  CN.forEach(function(c,i){var r=document.createElement('div');r.className='row';r.style.alignItems='center';var t=document.createElement('span');t.className='sm';t.style.flex='1';t.textContent='C'+(i+1)+' · '+WALL_NAMES[c.k]+' · '+(c.o==='v'?'vertical a '+Math.round(c.p*100)+' cm '+(c.k==='b'||c.k==='f'?'do Fundo':'da Esquerda'):'horizontal a '+Math.round(c.p*100)+' cm do piso')+(cavOf(c.k)?'':' (⚠ parede sem camada Ripa)');var b=document.createElement('button');b.textContent='Remover';b.dataset.i=i;r.appendChild(t);r.appendChild(b);h.appendChild(r)})}
+$('cnk').onchange=cnPT;$('cno').onchange=cnPT;
+$('cnadd').onclick=function(){var k=$('cnk').value,o=$('cno').value,v=+$('cnp').value;if(!isFinite(v)||$('cnp').value===''){flash('Informe a posição da canaleta em cm.');return}var mx=o==='h'?RH:(k==='b'||k==='f'?RW:RD);v=Math.max(0,Math.min(mx,v/100));if(!cavOf(k)){flash('Essa parede não tem camada Ripa / espaço técnico para a canaleta.');return}CN.push({k:k,o:o,p:v});rebuild();drawU();uiU();flash('Canaleta adicionada na parede '+WALL_NAMES[k]+'.')};
+$('cnl').addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;CN.splice(+b.dataset.i,1);rebuild();drawU();uiU()});$('unr').onchange=function(){var v=+this.value;if(isFinite(v)&&v>=10){UNR=v/100;drawU();save()}uiU()};
 $('usel').onchange=function(){selU=this.value||null;if(selU){sel=null;ms=[];rebuild()}else{drawU();uiU()}};
 $('u_n').onchange=function(){var f=findU(selU);if(f){f.l.nm=this.value.trim();save();uiU()}};
 $('uinv').onclick=function(){var f=findU(selU);if(f){var t=f.l.a;f.l.a=f.l.b;f.l.b=t;f.l.p=f.l.p.slice().reverse();drawU();uiU();save()}};
