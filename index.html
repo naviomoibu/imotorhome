@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v13</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v14</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -129,7 +129,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 <div class="sm" id="isoh" style="font-weight:600"></div>
 <div class="sm" id="isol" style="white-space:pre-wrap"></div>
 <details id="wallSettings"><summary>Configurar paredes por camadas</summary><div class="sm">A espessura útil é a soma das camadas de cada lado. Marque as camadas que quer ver no modelo.</div><div class="wallTools"><select id="wallPreset"><option value="market">Padrão van (5,1 cm)</option><option value="thin">Compacto (3,6 cm)</option></select><button id="wallApplyPreset">Aplicar padrão</button></div><div class="wallTools"><label>Lado <select id="wallSide"><option value="b">Esquerda</option><option value="f">Direita</option><option value="l">Fundo</option><option value="r">Cabine</option></select></label><button id="wallCopy">Copiar pilha de</button><select id="wallCopyFrom"><option value="b">Esquerda</option><option value="f">Direita</option><option value="l">Fundo</option><option value="r">Cabine</option></select></div><div id="wallLayers"></div><button id="wallAdd">+ Adicionar camada</button><div class="row"><button data-w="g" id="wallRulers">Réguas</button><button data-w="m">Medidas</button></div></details><div id="trp"><h2>Transparência</h2>
-<div id="xtp" hidden><div class="row"><button id="xtr">Externo translúcido</button></div><label>Opacidade do externo: <span id="xov"></span><input type="range" id="xop" min="5" max="95" step="5"></label></div><div id="otp"><div class="row"><button id="otr">Objetos translúcidos</button></div><label>Opacidade dos objetos: <span id="oov"></span><input type="range" id="oop" min="5" max="95" step="5"></label><div class="sm">Os objetos embutidos em outros continuam opacos, para você identificá-los.</div></div></div>
+<div id="xtp" hidden><div class="row"><button id="xtr">Externo translúcido</button></div><label>Opacidade do externo: <span id="xov"></span><input type="range" id="xop" min="5" max="100" step="5"></label></div><div id="otp"><div class="row"><button id="otr">Objetos translúcidos</button></div><label>Opacidade dos objetos: <span id="oov"></span><input type="range" id="oop" min="5" max="100" step="5"></label><div class="sm">Os objetos embutidos em outros continuam opacos, para você identificá-los.</div></div></div>
 <h2>Medição</h2>
 <div class="row"><button id="mt">📏 Medir</button><button id="msn">Encaixar</button><button id="mca" class="dn">Apagar todas</button></div>
 <div class="sm" id="mh"></div>
@@ -612,7 +612,7 @@ function buildItem(it){
   else box(g,0,w,0,h,0,d,MS[it.pal||0]);
   pulls(g,it);
   if(isSel(it.id)){var e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+.01,Math.max(h,.02)+.01,d+.01)),M.sel);e.position.set(w/2,h/2,d/2);e.renderOrder=9;g.add(e)}
-  if(!it.emb&&(ot||(!lv.i&&connOn()&&!ucat(it))))g.traverse(function(q){if(q.isMesh&&q.material&&q.material!==M.ghost&&!Array.isArray(q.material)){var mm=q.material.clone();mm.transparent=true;mm.opacity=Math.min(mm.opacity==null?1:mm.opacity,oa);mm.depthWrite=false;q.material=mm}});
+  if(!it.emb&&(ot||(!lv.i&&connOn()&&!ucat(it))))g.traverse(function(q){if(q.isMesh&&q.material&&q.material!==M.ghost&&!Array.isArray(q.material)){var mm=q.material.clone();if(oa<.995){mm.transparent=true;mm.opacity=Math.min(mm.opacity==null?1:mm.opacity,oa);mm.depthWrite=false}q.material=mm}});
   var o=new THREE.Group(),r=it.rot||[0,0,0];g.position.set(-w/2,-h/2,-d/2);o.add(g);o.position.set(it.x+w/2,it.y+h/2,it.z+d/2);o.rotation.set(r[0]*D2R,r[1]*D2R,r[2]*D2R,'YXZ');o.userData.id=it.id;return o;
 }
 var dg=new THREE.Group(),dl=[],dlC={},DM1=new THREE.LineBasicMaterial({color:0xffd24a,depthTest:false}),DM2=new THREE.LineBasicMaterial({color:0xffd24a,transparent:true,opacity:.4,depthTest:false}),DM3=new THREE.LineBasicMaterial({color:0x2ec4ff,depthTest:false}),DM4=new THREE.LineBasicMaterial({color:0x2ec4ff,transparent:true,opacity:.55,depthTest:false});scene.add(dg);
@@ -1025,7 +1025,7 @@ function addDim(q,sb){
   [[P2,1],[Q2,-1]].forEach(function(t){var B=t[0].clone().addScaledVector(dir,t[1]*s);ln(t[0],B.clone().addScaledVector(pp,h));ln(t[0],B.clone().addScaledVector(pp,-h))});
   var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));var l=new THREE.LineSegments(g,sb?DM3:DM1);l.renderOrder=6;xdg.add(l);
   var sp=new THREE.Sprite(xlbl(fm(L),sb));sp.position.copy(P2.add(Q2).multiplyScalar(.5)).addScaledVector(pp,.08);sp.renderOrder=7;xdg.add(sp);xl.push(sp)}
-function xmat(c,id){var a=lv.x&&(lv.i||connOn())&&xt,m=new THREE.MeshStandardMaterial({color:c,roughness:.6,side:a?THREE.DoubleSide:THREE.FrontSide,transparent:a,opacity:a?xa:1,depthWrite:!a});if(xs===id)m.emissive.setHex(0x7a3a0c);return m}
+function xmat(c,id){var a=lv.x&&(lv.i||connOn())&&xt&&xa<.995,m=new THREE.MeshStandardMaterial({color:c,roughness:.6,side:a?THREE.DoubleSide:THREE.FrontSide,transparent:a,opacity:a?xa:1,depthWrite:!a});if(xs===id)m.emissive.setHex(0x7a3a0c);return m}
 function xext(s,d){return new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false})}
 function shp(p){var s=new THREE.Shape(),i;s.moveTo(p[0][0],p[0][1]);for(i=1;i<p.length;i++)s.lineTo(p[i][0],p[i][1]);return s}
 function arcPts(xa){var r=.4,dy=K.YB-K.yc,hw=Math.sqrt(r*r-dy*dy),a0=Math.atan2(dy,-hw)+2*Math.PI,a1=Math.atan2(dy,hw),p=[[xa-hw,K.YB]],i;for(i=1;i<14;i++){var t=a0+(a1-a0)*i/14;p.push([xa+r*Math.cos(t),K.yc+r*Math.sin(t)])}p.push([xa+hw,K.YB]);return p}
