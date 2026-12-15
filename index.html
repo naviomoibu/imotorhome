@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v21</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v22</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -97,26 +97,28 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 <div class="g3"><label>Largura<input type="number" id="f_w" step="5"></label><label>Profund.<input type="number" id="f_d" step="5"></label><label>Altura<input type="number" id="f_h" step="5"></label></div>
 <div class="cap">Posição (cm)</div>
 <div class="g3"><label>X<input type="number" id="f_x" step="5"></label><label>Z<input type="number" id="f_z" step="5"></label><label>Do piso<input type="number" id="f_y" step="5"></label></div>
+<div class="cap">Giro e medidas</div>
+<div class="row" id="cnrot" hidden><button id="cnrb">↻ Girar 90° na parede (vertical ↔ horizontal)</button><span class="sm">A canaleta fica presa dentro da parede mais próxima (camada Ripa). Arraste para mover ao longo da parede ou para outra parede.</span></div><div class="g3"><label title="Giro vertical (°)">Giro (°)<input type="number" id="f_ry" step="15"></label><label title="Inclinar para a frente (°)">Incl. frente (°)<input type="number" id="f_rx" step="15"></label><label title="Inclinar de lado (°)">Incl. lado (°)<input type="number" id="f_rz" step="15"></label></div>
+<div class="row"><button id="r0">Zerar giro</button></div>
+<label style="margin-top:6px;display:block">Medidas na régua<select id="f_dim"><option value="">Nenhuma</option><option value="w">Largura</option><option value="d">Profundidade</option><option value="wd">Largura e profundidade</option></select></label>
+<div class="row"><button id="emb" aria-pressed="false" style="flex:1">Embutir em outro objeto</button></div>
+<div class="sm" id="embh"></div>
+<div class="row" style="align-items:center"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="wallMount"> Na parede</label><label>Limite (cm)<input type="number" id="wallDepth" min="0" max="30" step="0.5" value="2.5"></label></div><div class="sm">A peça pode avançar pelo acabamento e pelo espaço técnico até esse limite. Isolamento invadido sempre gera alerta.</div>
 <div class="g" style="margin-top:8px"><label>Frente<select id="f_f"><option value="z">Para a frente</option><option value="l">Para a esquerda</option><option value="b">Para o fundo</option><option value="r">Para a direita</option></select></label>
 <label>Tampo<select id="f_top"><option value="b">Cor do móvel</option><option value="w">Madeira</option></select></label></div>
 <div class="g" style="margin-top:8px"><label>Tipo<select id="f_ti"></select></label><label>Cômodo<select id="f_co"></select></label></div>
+<div class="row"><button id="fl">Apoiar no piso</button><button id="dup">Duplicar</button><button id="del" class="dn">Excluir</button></div>
+</div>
+<h2>Cor e acabamento da peça</h2>
+<div class="row"><select id="oft" aria-label="Acabamento da peça"><option value="">Padrão (cor original)</option><option value="liso">Liso (compensado)</option><option value="ripado">Ripado de madeira</option><option value="couro">Couro sintético estofado</option></select><input type="color" id="ofc" aria-label="Cor da peça" style="width:52px;padding:2px"></div>
+<div class="row" id="ofs"></div>
+<div class="sm" id="palhint"></div>
+<div id="formp" hidden>
 <div class="cap">Preço e consumo</div>
 <div class="g3"><label>Preço un. (R$)<input type="number" id="f_pr" step="1" min="0"></label><label>Consumo (W)<input type="number" id="f_cw" step="1" min="0"></label><label>Geração (W)<input type="number" id="f_gw" step="1" min="0"></label></div>
 <div class="g" style="margin-top:6px"><label>Quantidade<input type="number" id="f_qt" step="1" min="1"></label><label>Origem do valor<select id="f_fs"><option value="">Padrão</option><option value="planilha">Planilha</option><option value="estimativa">Estimativa</option><option value="cotacao">Cotação</option></select></label><label style="grid-column:1/3">Fornecedor<input type="text" id="f_fo"></label></div>
 <div class="sm" id="f_prh"></div>
-<div class="row"><button id="fl">Apoiar no piso</button><button id="dup">Duplicar</button><button id="del" class="dn">Excluir</button></div>
-<details class="adv"><summary>Avançado</summary>
-<div class="row" id="cnrot" hidden><button id="cnrb">↻ Girar 90° na parede (vertical ↔ horizontal)</button><span class="sm">A canaleta fica presa dentro da parede mais próxima (camada Ripa). Arraste para mover ao longo da parede ou para outra parede.</span></div><div class="g3"><label title="Giro vertical (°)">Giro (°)<input type="number" id="f_ry" step="15"></label><label title="Inclinar para a frente (°)">Incl. frente (°)<input type="number" id="f_rx" step="15"></label><label title="Inclinar de lado (°)">Incl. lado (°)<input type="number" id="f_rz" step="15"></label></div>
-<div class="row"><button id="r0">Zerar giro</button></div>
-<label style="margin-top:6px">Medidas na régua<select id="f_dim"><option value="">Nenhuma</option><option value="w">Largura</option><option value="d">Profundidade</option><option value="wd">Largura e profundidade</option></select></label>
-<div class="row"><button id="emb" aria-pressed="false" style="flex:1">Embutir em outro objeto</button></div>
-<div class="sm" id="embh"></div>
-<div class="row" style="align-items:center"><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="wallMount"> Na parede</label><label>Limite (cm)<input type="number" id="wallDepth" min="0" max="30" step="0.5" value="2.5"></label></div><div class="sm">A peça pode avançar pelo acabamento e pelo espaço técnico até esse limite. Isolamento invadido sempre gera alerta.</div>
-</details>
 </div>
-<h2>Cor da peça selecionada</h2>
-<div class="row" id="pal"><button data-p="0">Carvalho e branco</button><button data-p="1">Verde sálvia</button><button data-p="2">Madeira total</button></div>
-<div class="sm" id="palhint"></div>
 </section>
 
 <section class="pane" data-pane="vista" hidden>
@@ -601,8 +603,9 @@ function pet(g,it){
   inner.rotation.y={z:0,l:-Math.PI/2,b:Math.PI,r:Math.PI/2}[it.f||'z'];inner.position.set(it.w/2,0,it.d/2);g.add(inner);
   box(g,0,it.w,0,it.h,0,it.d,M.ghost);
 }
+function finMat(it){var f=it.fin;if(!f||!f.t)return null;var tw=TEXP(f.t).clone();tw.needsUpdate=true;var L=Math.max(it.w,it.d);if(f.t==='ripado')tw.repeat.set(Math.max(1,L/.18),1);else if(f.t==='couro')tw.repeat.set(Math.max(1,L/.4),Math.max(1,it.h/.4));else tw.repeat.set(Math.max(1,L/.5),Math.max(1,it.h/.5));return new THREE.MeshStandardMaterial({color:f.c||'#d9b27c',map:tw,roughness:f.t==='couro'?.45:.7})}
 function buildItem(it){
-  var g=new THREE.Group(),m=MB[it.pal||0],w=it.w,d=it.d,h=it.h;
+  var fm=COL.indexOf(it.t)>=0?finMat(it):null,g=new THREE.Group(),m=fm||MB[it.pal||0],w=it.w,d=it.d,h=it.h;
   if(it.t==='base'){box(g,0,w,0,h-.04,0,d,m);box(g,0,w,h-.04,h,0,d,it.top==='w'?M.wood:m)}
   else if(it.t==='tower'||it.t==='upper'){box(g,0,w,0,h,0,d,m);if(it.t==='upper')box(g,0,w,-.02,0,.01,d-.01,M.led)}
   else if(it.t==='sink'){box(g,0,w,0,.012,0,d,M.steel);box(g,.04,w-.04,.012,.015,.04,d-.04,M.dark)}
@@ -641,7 +644,7 @@ function buildItem(it){
   else if(it.t==='skylight'){var sf=Math.min(.035,w/4,d/4),fh=h*.55;box(g,0,w,0,fh,0,sf,M.frame);box(g,0,w,0,fh,d-sf,d,M.frame);box(g,0,sf,0,fh,sf,d-sf,M.frame);box(g,w-sf,w,0,fh,sf,d-sf,M.frame);box(g,sf,w-sf,fh,h,sf,d-sf,M.glass)}
   else if(it.t==='solar'){box(g,0,w,0,h,0,d,M.chrome);var sm=M.cell.clone();sm.map=M.cell.map.clone();sm.map.needsUpdate=true;sm.map.repeat.set(Math.max(1,Math.round(w/.16)),Math.max(1,Math.round(d/.16)));var sq=new THREE.Mesh(new THREE.PlaneGeometry(Math.max(.02,w-.03),Math.max(.02,d-.03)),sm);sq.rotation.x=-Math.PI/2;sq.position.set(w/2,h+.001,d/2);g.add(sq)}
   else if(EQT.indexOf(it.t)>=0)eqp(g,it,w,d,h);
-  else box(g,0,w,0,h,0,d,MS[it.pal||0]);
+  else box(g,0,w,0,h,0,d,fm||MS[it.pal||0]);
   pulls(g,it);
   if(isSel(it.id)){var e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+.01,Math.max(h,.02)+.01,d+.01)),M.sel);e.position.set(w/2,h/2,d/2);e.renderOrder=9;g.add(e)}
   if(!it.emb&&(ot||(!lv.i&&connOn()&&!ucat(it))))g.traverse(function(q){if(q.isMesh&&q.material&&q.material!==M.ghost&&!Array.isArray(q.material)){var mm=q.material.clone();if(oa<.995){mm.transparent=true;mm.opacity=Math.min(mm.opacity==null?1:mm.opacity,oa);mm.depthWrite=false}q.material=mm}});
@@ -705,13 +708,13 @@ function r1(v){return Math.round(v*100)}
 function ui(){tabSync();wtUi();uiX();uiM();uiU();drawU();$('otp').hidden=!lv.i&&!connOn();$('trp').hidden=!lv.i&&!connOn();$('otr').setAttribute('aria-pressed',String(!!ot));$('oop').value=Math.round(oa*100);$('oop').disabled=!ot;$('oov').textContent=Math.round(oa*100)+'%';
   $('rw').value=r1(RW);$('rd').value=r1(RD);$('rh').value=r1(RH);
   var S=selIds().map(find),cur=S.length===1?S[0]:null,CI=S.filter(function(i){return COL.indexOf(i.t)>=0});
-  [].forEach.call($('pal').children,function(b){b.disabled=!CI.length;b.setAttribute('aria-pressed',String(!!CI.length&&CI.every(function(i){return (i.pal||0)===+b.dataset.p})))});
+  var f0=CI.length?(CI[0].fin||{}):{};$('oft').disabled=$('ofc').disabled=!CI.length;$('oft').value=CI.length&&CI.every(function(i){return ((i.fin||{}).t||'')===(f0.t||'')})?(f0.t||''):'';$('ofc').value=f0.c||'#d9b27c';[].forEach.call($('ofs').children,function(b){b.disabled=!CI.length;b.setAttribute('aria-pressed',String(!!CI.length&&CI.every(function(i){return i.fin&&i.fin.c===b.dataset.c})))});
   $('palhint').textContent=!S.length?'Selecione uma peça para colorir.':CI.length?'':(S.length>1?'Essas peças não têm cor.':'Esta peça não tem cor.');
   $('undo').disabled=!hist.length;$('redo').disabled=!redoS.length;
   [].forEach.call($('wl').children,function(b){var k=b.dataset.w;b.setAttribute('aria-pressed',String(k==='a'?!!(wl.l&&wl.b&&wl.r&&wl.f):k==='g'?!!ru:k==='m'?!!(S.length?S.every(function(i){return i.dim}):items.some(function(i){return i.dim})):!!wl[k]))});
   var s=$('sel');s.innerHTML='';items.filter(function(it){return it.id===sel||fmatch(it)}).forEach(function(it){var o=document.createElement('option');o.value=it.id;o.textContent=it.n;if(it.id===sel)o.selected=true;s.appendChild(o)});
   if(sel===null){var o=document.createElement('option');o.textContent='Escolher peça…';o.value='';o.selected=true;s.insertBefore(o,s.firstChild)}
-  var it=find(sel);$('form').hidden=!it;$('hint').hidden=!!it;$('hint').textContent=ms.length?ms.length+' peças selecionadas. Arraste para mover juntas, Delete exclui, Ctrl+C / Ctrl+V copia e cola.':'Nenhuma peça selecionada.';
+  var it=find(sel);$('form').hidden=!it;$('formp').hidden=!it;$('hint').hidden=!!it;$('hint').textContent=ms.length?ms.length+' peças selecionadas. Arraste para mover juntas, Delete exclui, Ctrl+C / Ctrl+V copia e cola.':'Nenhuma peça selecionada.';
   if(it){$('f_n').value=it.n;FIELDS.forEach(function(k){$('f_'+k).value=r1(it[k])});$('f_f').value=it.f;$('f_top').value=it.top;var rr=it.rot||[0,0,0];$('f_rx').value=rr[0];$('f_ry').value=rr[1];$('f_rz').value=rr[2];$('f_dim').value=it.dim||'';$('emb').setAttribute('aria-pressed',String(!!it.emb));$('embh').textContent=it.emb?'Embutida: pode ficar dentro de outro objeto sem marcar sobreposição em vermelho (a estrutura do furgão continua valendo).':'';$('wallMount').checked=!!it.wallMount;$('wallDepth').value=it.wallDepth==null?2.5:it.wallDepth;$('wallDepth').disabled=!it.wallMount;
     $('f_top').parentNode.style.display=it.t==='base'?'':'none';$('f_f').parentNode.style.display=['base','tower','upper','skeleton','tv','door','dog','cat','potty','bat','bat200','inv','mppt','dcdc','quadro','pump','heater','boiler','fridge','clima'].indexOf(it.t)<0?'none':''}
   syncText();fui();
@@ -792,7 +795,9 @@ $('wallSettings').addEventListener('click',function(e){var b=e.target.closest('b
 $('iso').onclick=function(e){var b=e.target.closest('button');if(b)setIso(b.dataset.i)};
 function pick(id){selU=null;sel=id;ms=[];rebuild()}
 $('sel').onchange=function(){pick(this.value?+this.value:null)};
-$('pal').onclick=function(e){var b=e.target.closest('button');if(b&&!b.disabled){var p=+b.dataset.p;selIds().forEach(function(i){var t=find(i);if(t&&COL.indexOf(t.t)>=0)t.pal=p});rebuild()}};
+function setFin(t,c){selIds().forEach(function(i){var o=find(i);if(!o||COL.indexOf(o.t)<0)return;var f=o.fin||{};if(t!==undefined)f.t=t;if(c!==undefined){f.c=c;if(!f.t)f.t='liso'}if(!f.t){delete o.fin}else{if(!f.c)f.c='#d9b27c';o.fin=f}});rebuild()}
+PNC.forEach(function(c){var b=document.createElement('button');b.title=c[0];b.setAttribute('aria-label',c[0]);b.dataset.c=c[1];b.style.cssText='width:28px;height:28px;padding:0;border-radius:50%;background:'+c[1];$('ofs').appendChild(b)});
+$('ofs').addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(b&&!b.disabled)setFin(undefined,b.dataset.c)});$('oft').onchange=function(){setFin(this.value)};$('ofc').onchange=function(){setFin(undefined,this.value)};
 $('wl').onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=b.dataset.w;if(k==='m'){var S0=selIds().map(find),T0=S0.length?S0:items,on=T0.some(function(i){return !i.dim});T0.forEach(function(i){i.dim=on?'wd':''});rebuild();return}if(k==='g'){ru=ru?0:1;rebuild();return}if(k==='a'){var on=WALL_SIDES.some(function(x){return !wl[x]});WALL_SIDES.forEach(function(x){wl[x]=on?1:0})}else wl[k]=wl[k]?0:1;rebuild()};
 function renderWallEditor(){var host=$('wallLayers');if(!host)return;host.innerHTML='';var arr=WALLS[wallSide]||[];var d=document.createElement('details');d.className='wallSide';d.open=true;var sum=document.createElement('summary');sum.textContent=sideName(wallSide)+' · '+(wallTotal(wallSide)*100).toFixed(1).replace('.',',')+' cm';d.appendChild(sum);arr.forEach(function(L,i){var row=document.createElement('div');row.className='layerRow';var vis=document.createElement('input');vis.type='checkbox';vis.checked=!!L.on;vis.title='Mostrar camada';vis.onchange=function(){L.on=vis.checked?1:0;rebuild()};var name=document.createElement('input');name.type='text';name.value=L.n;name.onchange=function(){L.n=name.value||'Camada';save()};var thick=document.createElement('input');thick.type='number';thick.min='0';thick.max='30';thick.step='.1';thick.value=L.cm;thick.title='Espessura em cm';thick.onchange=function(){L.cm=Math.max(0,Math.min(30,+thick.value||0));rebuild()};var del=document.createElement('button');del.textContent='×';del.onclick=function(){arr.splice(i,1);if(!arr.length)arr.push({n:'Camada',cm:0,c:'#b7a48c',fn:'isolamento',on:1});rebuild()};row.append(vis,name,thick,del);var meta=document.createElement('div');meta.className='layerMeta';var fn=document.createElement('select');['isolamento','passagem_técnica','acabamento'].forEach(function(v){var o=document.createElement('option');o.value=v;o.textContent=v.replace('_',' ');fn.appendChild(o)});fn.value=L.fn;fn.onchange=function(){L.fn=fn.value;save()};var color=document.createElement('input');color.type='color';color.value=L.c;color.oninput=function(){L.c=color.value;rebuild()};meta.append(fn,color);d.append(row,meta)});host.appendChild(d)}
 $('wallSide').onchange=function(){wallSide=this.value;renderWallEditor();wcutUi()};$('wallAdd').onclick=function(){WALLS[wallSide].push({n:'Nova camada',cm:.5,c:'#b7a48c',fn:'isolamento',on:1});rebuild()};$('wallApplyPreset').onclick=function(){var a=$('wallPreset').value==='thin'?[{n:'Isolante',cm:2,c:'#72b7b0',fn:'isolamento',on:1},{n:'Espaço técnico',cm:1,c:'#d8ab62',fn:'passagem_técnica',on:1},{n:'Painel',cm:.6,c:'#d18d55',fn:'acabamento',on:1}]:WALL_DEFAULT;if(SDEF[wallSide]){var sd=SDEF[wallSide];WALLS[wallSide]=$('wallPreset').value==='thin'?scaledLayers(sd,sd.reduce(function(s,x){return s+x.cm},0)*.6/100):cloneLayers(sd)}else WALL_SIDES.forEach(function(k){WALLS[k]=cloneLayers(a)});rebuild()};
