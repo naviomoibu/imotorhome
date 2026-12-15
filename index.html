@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v18</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v19</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -253,7 +253,7 @@ function tagDef(it){var d=TAGS[it.t]||['',''];if(it.t==='base'&&/^Divis/i.test(i
 function tipoOf(it){return it.ti||tagDef(it)[0]}
 function comOf(it){return it.co||tagDef(it)[1]}
 function ucat(it){return (TYPES[it.t]||{}).u||''}
-var uid=0,items=[],RW=3.1,RD=1.78,RH=1.9,WT={l:0,b:0,r:0,f:0,fl:0,ce:0},WALL_SIDES=['b','f','l','r'],WALL_NAMES={b:'Esquerda',f:'Direita',l:'Fundo',r:'Cabine'},WALL_DEFAULT=[{n:'Manta térmica',cm:2.5,c:'#72b7b0',fn:'isolamento',on:1},{n:'Ripa / espaço técnico',cm:2,c:'#d8ab62',fn:'passagem_técnica',on:1},{n:'Painel de acabamento',cm:.6,c:'#d18d55',fn:'acabamento',on:1}],WALLS={},wallSide='b',wv=1,wfun=1,whl={},sel=null,ms=[],wl={l:0,b:0,r:0,f:0},ru=0,dmo=1,ly='',lv={i:1,x:0,e:0,h:0},XT=['canal','solar','skylight'],xo=0,xs=null,xm=0,mz=[],xt=1,xa=.28,md=0,mp=null,mc=null,msn=1,UT={e:[],h:[]},UM2={e:10,h:10},ot=0,oa=.22,um=0,ucur=[],uA=null,selU=null,uS=[],usn=1;
+var uid=0,items=[],RW=3.1,RD=1.78,RH=1.9,WT={l:0,b:0,r:0,f:0,fl:0,ce:0},WALL_SIDES=['b','f','l','r'],WALL_NAMES={b:'Esquerda',f:'Direita',l:'Fundo',r:'Cabine'},WALL_DEFAULT=[{n:'Manta térmica',cm:2.5,c:'#72b7b0',fn:'isolamento',on:1},{n:'Ripa / espaço técnico',cm:2,c:'#d8ab62',fn:'passagem_técnica',on:1},{n:'Painel de acabamento',cm:.6,c:'#d18d55',fn:'acabamento',on:1}],WALLS={},wallSide='b',wv=1,wfun=1,whl={},sel=null,ms=[],wl={l:0,b:0,r:0,f:0},ru=0,dmo=1,ly='',lv={i:1,x:0,e:0,h:0},XT=['canal','solar','skylight'],xo=0,xs=null,xm=0,mz=[],xt=1,xa=.28,md=0,mp=null,mc=null,pk=null,msn=1,UT={e:[],h:[]},UM2={e:10,h:10},ot=0,oa=.22,um=0,ucur=[],uA=null,selU=null,uS=[],usn=1;
 function mk(t,x,z,o){var T=TYPES[t],it={id:++uid,t:t,n:T.n,x:x,z:z,w:T.w,d:T.d,h:T.h,y:T.y,f:'z',top:'b',pal:0};for(var k in o)it[k]=o[k];return it}
 function defaults(){
   uid=0;RW=3.10;RD=1.78;RH=1.90;WT=cleanWT(null);
@@ -960,18 +960,18 @@ function doResize(){
 }
 el.addEventListener('pointerdown',function(e){
   el.setPointerCapture(e.pointerId);pts[e.pointerId]=e;
-  if(Object.keys(pts).length>1){drag=null;mc=null;return}
+  if(Object.keys(pts).length>1){drag=null;mc=null;pk=null;return}
   if(md||um){mc={x:e.clientX,y:e.clientY};return}
   cast(e);var hk=hitHandle();if(hk&&sel!==null){rs={k:hk,id:sel,sx:e.clientX,sy:e.clientY,q0:qOf(find(sel))};el.style.cursor='grabbing';return}var id=hitId();
   if(ly){var cc=(!id||!ucat(find(id)))?hitConn():null;if(cc){var fu=findU(cc);if(fu)ly=fu.k;selU=cc;sel=null;ms=[];rebuild();return}if(!id&&selU){selU=null;ui()}}
   var cm=e.ctrlKey||e.metaKey,ids=selIds();
-  if(lv.x){var hx=id?null:hitX();if(hx!==xs&&(hx||!cm)){xs=hx;buildExt();place();uiX();save()}}
+  pk=null;if(lv.x&&!id){var hx=hitX();if(hx!==xs&&(hx||!cm))pk={x:e.clientX,y:e.clientY,hx:hx}}
   if(id){var it=find(id);
     if(cm){ids=ids.indexOf(id)>=0?ids.filter(function(x){return x!==id}):ids.concat(id);setSel(ids)}
     else if(ids.indexOf(id)<0)setSel([id]);
     ids=selIds();
     if(ids.indexOf(id)>=0&&plane(it))drag={id:id,ox:v.x-it.x,oz:v.z-it.z,sx:it.x,sz:it.z,g:ids.map(function(i){var q=find(i);return {it:q,x:q.x,z:q.z}})}}
-  else if(!cm&&ids.length)setSel([]);
+  else if(!cm&&ids.length){if(!pk)pk={x:e.clientX,y:e.clientY};pk.cs=1}
   el.style.cursor=drag?'move':'grabbing';
 });
 el.addEventListener('pointermove',function(e){
@@ -987,7 +987,7 @@ el.addEventListener('pointermove',function(e){
   else{th-=(e.clientX-pts[e.pointerId].clientX)*.008;ph=Math.min(1.5,Math.max(.25,ph-(e.clientY-pts[e.pointerId].clientY)*.008));pts[e.pointerId]=e}
   place();
 });
-function up(e){if((md||um)&&mc&&e.type==='pointerup'&&Math.hypot(e.clientX-mc.x,e.clientY-mc.y)<6){if(md)pickM(e);else pickU(e)}mc=null;delete pts[e.pointerId];pd=0;if(rs){rs=null;save();ui()}if(drag){drag=null;save();ui()}el.style.cursor=(md||um)?'crosshair':'grab'}
+function up(e){if(pk){var q=pk;pk=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<6){if('hx' in q){xs=q.hx;buildExt();place();uiX();save()}if(q.cs)setSel([])}}if((md||um)&&mc&&e.type==='pointerup'&&Math.hypot(e.clientX-mc.x,e.clientY-mc.y)<6){if(md)pickM(e);else pickU(e)}mc=null;delete pts[e.pointerId];pd=0;if(rs){rs=null;save();ui()}if(drag){drag=null;save();ui()}el.style.cursor=(md||um)?'crosshair':'grab'}
 el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 el.addEventListener('wheel',function(e){e.preventDefault();rad=Math.min(9,Math.max(2.5,rad+e.deltaY*.004));place()},{passive:false});
 addEventListener('resize',size);
