@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v22</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v23</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -960,13 +960,14 @@ function syncTip(it){tipEl.hidden=!it;if(!it)return;tipEl.textContent=it.n+': '+
 function buildHandles(it){
   clear(hg);if(!it){syncTip(null);return}
   var cx=it.x+it.w/2,cy=it.y+it.h/2,cz=it.z+it.d/2,hs=rad/5.2,P={xp:[it.x+it.w,cy,cz],xm:[it.x,cy,cz],zp:[cx,cy,it.z+it.d],zm:[cx,cy,it.z],yp:[cx,it.y+it.h,cz]};
-  if(!hasRot(it))for(var k in P){var m=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.09),k==='yp'?HM2:HM1);m.position.set(P[k][0],P[k][1],P[k][2]);m.scale.setScalar(hs);m.renderOrder=10;m.userData.k=k;hg.add(m)}
+  var CK=null;if(it.t==='canal'){var wk0=it.wk||'b';CK=it.h>=Math.max(it.w,it.d)?{yp:1}:(wk0==='b'||wk0==='f')?{xp:1,xm:1}:{zp:1,zm:1}}
+  if(!hasRot(it))for(var k in P){if(CK&&!CK[k])continue;var m=new THREE.Mesh(new THREE.BoxGeometry(.09,.09,.09),k==='yp'?HM2:HM1);m.position.set(P[k][0],P[k][1],P[k][2]);m.scale.setScalar(hs);m.renderOrder=10;m.userData.k=k;hg.add(m)}
   var rp=new THREE.Vector3(0,it.h/2,0).applyQuaternion(qOf(it)).add(new THREE.Vector3(cx,cy,cz)),rm=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),HM3);
   rp.y-=.13*hs;rm.position.copy(rp);rm.scale.setScalar(hs);rm.renderOrder=10;rm.userData.k='ym';hg.add(rm);
   syncTip(it);
 }
 function hitHandle(){if(!hg.visible)return null;var h=ray.intersectObjects(hg.children);return h.length?h[0].object.userData.k:null}
-function refresh(it){
+function refresh(it){if(it.t==='canal')canalSnap(it);
   var og=groups[it.id];if(og){root.remove(og);og.traverse(function(o){if(o.geometry)o.geometry.dispose()})}
   var g=buildItem(it);groups[it.id]=g;root.add(g);setMarks(it);buildHandles(it);buildDims();if(it.t==='skylight'||it.t==='splash'){if(it.t==='splash')buildRoom();buildExt();place()}
 }
@@ -1000,13 +1001,13 @@ el.addEventListener('pointerdown',function(e){
   cast(e);var hk=hitHandle();if(hk&&sel!==null){rs={k:hk,id:sel,sx:e.clientX,sy:e.clientY,q0:qOf(find(sel))};el.style.cursor='grabbing';return}var id=hitId();
   if(ly){var cc=(!id||!ucat(find(id)))?hitConn():null;if(cc){var fu=findU(cc);if(fu)ly=fu.k;selU=cc;sel=null;ms=[];rebuild();return}if(!id&&selU){selU=null;ui()}}
   var cm=e.ctrlKey||e.metaKey,ids=selIds();
-  pk=null;if(lv.x&&!id){var hx=hitX();if(hx!==xs&&(hx||!cm))pkc={x:e.clientX,y:e.clientY,hx:hx}}
+  pkc=null;if(lv.x&&!id){var hx=hitX();if(hx!==xs&&(hx||!cm))pkc={x:e.clientX,y:e.clientY,hx:hx}}
   if(id){var it=find(id);
     if(cm){ids=ids.indexOf(id)>=0?ids.filter(function(x){return x!==id}):ids.concat(id);setSel(ids)}
     else if(ids.indexOf(id)<0)setSel([id]);
     ids=selIds();
     if(ids.indexOf(id)>=0&&plane(it))drag={id:id,ox:v.x-it.x,oz:v.z-it.z,sx:it.x,sz:it.z,g:ids.map(function(i){var q=find(i);return {it:q,x:q.x,z:q.z}})}}
-  else if(!cm&&ids.length){if(!pkc)pkc={x:e.clientX,y:e.clientY};pk.cs=1}
+  else if(!cm&&ids.length){if(!pkc)pkc={x:e.clientX,y:e.clientY};pkc.cs=1}
   el.style.cursor=drag?'move':'grabbing';
 });
 el.addEventListener('pointermove',function(e){
@@ -1022,7 +1023,8 @@ el.addEventListener('pointermove',function(e){
   else{th-=(e.clientX-pts[e.pointerId].clientX)*.008;ph=Math.min(1.5,Math.max(.25,ph-(e.clientY-pts[e.pointerId].clientY)*.008));pts[e.pointerId]=e}
   place();
 });
-function up(e){if(pkc){var q=pkc;pkc=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<6){if('hx' in q){xs=q.hx;buildExt();place();uiX();save()}if(q.cs)setSel([])}}if((md||um)&&mc&&e.type==='pointerup'&&Math.hypot(e.clientX-mc.x,e.clientY-mc.y)<6){if(md)pickM(e);else pickU(e)}mc=null;delete pts[e.pointerId];pd=0;if(rs){rs=null;save();ui()}if(drag){drag=null;save();ui()}el.style.cursor=(md||um)?'crosshair':'grab'}
+function tapTol(e){return e.pointerType==='touch'||e.pointerType==='pen'?14:6}
+function up(e){if(pkc){var q=pkc;pkc=null;if(e.type==='pointerup'&&Math.hypot(e.clientX-q.x,e.clientY-q.y)<tapTol(e)){if('hx' in q){xs=q.hx;buildExt();place();uiX();save()}if(q.cs)setSel([])}}if((md||um)&&mc&&e.type==='pointerup'&&Math.hypot(e.clientX-mc.x,e.clientY-mc.y)<tapTol(e)){if(md)pickM(e);else pickU(e)}mc=null;delete pts[e.pointerId];pd=0;if(rs){rs=null;save();ui()}if(drag){drag=null;save();ui()}el.style.cursor=(md||um)?'crosshair':'grab'}
 el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 el.addEventListener('wheel',function(e){e.preventDefault();rad=Math.min(9,Math.max(2.5,rad+e.deltaY*.004));place()},{passive:false});
 addEventListener('resize',size);
@@ -1304,7 +1306,7 @@ function cnPT(){var k=$('cnk').value,o=$('cno').value;$('cnpt').textContent=o===
 function cnUi(){cnPT();var h=$('cnl');h.innerHTML='';var C=items.filter(function(i){return i.t==='canal'});if(!C.length){h.innerHTML='<div class="sm">Nenhuma canaleta ainda.</div>';return}
   C.forEach(function(c,i){var r=document.createElement('div');r.className='row';r.style.alignItems='center';var t=document.createElement('span');t.className='sm';t.style.flex='1';var vt=c.h>=Math.max(c.w,c.d);t.textContent='Canaleta '+(i+1)+' · '+WALL_NAMES[c.wk||'b']+' · '+(vt?'vertical':'horizontal')+' · '+Math.round(Math.max(c.w,c.d,c.h)*100)+' cm';var s1=document.createElement('button');s1.textContent='Selecionar';s1.dataset.s=c.id;var b=document.createElement('button');b.textContent='Remover';b.dataset.i=c.id;r.appendChild(t);r.appendChild(s1);r.appendChild(b);h.appendChild(r)})}
 $('cnrb').onclick=function(){var it=find(sel);if(!it||it.t!=='canal')return;canalRot(it);rebuild()};$('cnk').onchange=cnPT;$('cno').onchange=cnPT;
-$('cnadd').onclick=function(){var k=$('cnk').value,o=$('cno').value,v=+$('cnp').value;if(!isFinite(v)||$('cnp').value===''){flash('Informe a posição da canaleta em cm.');return}var mx=o==='h'?RH:(k==='b'||k==='f'?RW:RD);v=Math.max(0,Math.min(mx,v/100));if(!cavOf(k)){flash('Essa parede não tem camada Ripa / espaço técnico para a canaleta.');return}var ni=cnMk(k,o,v);items.push(ni);sel=ni.id;rebuild();drawU();uiU();flash('Canaleta adicionada na parede '+WALL_NAMES[k]+'.')};
+$('cnadd').onclick=function(){var k=$('cnk').value,o=$('cno').value,v=+$('cnp').value;if(!isFinite(v)||$('cnp').value===''){flash('Informe a posição da canaleta em cm.');return}var mx=o==='h'?RH:(k==='b'||k==='f'?RW:RD);v=Math.max(0,Math.min(mx,v/100));if(!cavOf(k)){flash('Essa parede não tem camada Ripa / espaço técnico para a canaleta.');return}var ni=cnMk(k,o,v);items.push(ni);sel=ni.id;lastSel=ni.id;rebuild();drawU();uiU();flash('Canaleta adicionada na parede '+WALL_NAMES[k]+'.')};
 $('cnl').addEventListener('click',function(e){var s2=e.target.closest('button[data-s]');if(s2){sel=+s2.dataset.s;rebuild();return}var b=e.target.closest('button[data-i]');if(!b)return;var id=+b.dataset.i;items=items.filter(function(i){return i.id!==id});if(sel===id)sel=null;rebuild();drawU();uiU()});$('unr').onchange=function(){var v=+this.value;if(isFinite(v)&&v>=10){UNR=v/100;drawU();save()}uiU()};
 $('usel').onchange=function(){selU=this.value||null;if(selU){sel=null;ms=[];rebuild()}else{drawU();uiU()}};
 $('u_n').onchange=function(){var f=findU(selU);if(f){f.l.nm=this.value.trim();save();uiU()}};
