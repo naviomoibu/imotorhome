@@ -65,7 +65,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v19</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v20</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
 <aside>
@@ -155,7 +155,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 <div id="mvp">
 <div class="sm" id="mvh"></div>
 <div id="xp" hidden>
-<div class="sm">Camada externa: Renault Master L2H2. É fixa (não move nem estica), mas segue o mesmo padrão: clique numa parte para destacar e ver as medidas.</div>
+<div class="sm">Camada externa: Renault Master média, teto alto (medidas do manual). É fixa (não move nem estica), mas segue o mesmo padrão: clique numa parte para destacar e ver as medidas.</div>
 <select id="xsel" style="margin-top:6px"></select>
 <div class="row"><button id="xdm">Medidas</button></div>
 <pre id="xlist"></pre>
@@ -216,7 +216,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 <script>
 (function(){
 var $=function(i){return document.getElementById(i)};
-var TYPES={base:{n:'Armário baixo',w:.6,d:.6,h:.9,y:0},tower:{n:'Torre',w:.6,d:.6,h:2.1,y:0},upper:{n:'Armário aéreo',w:.6,d:.35,h:.6,y:1.45},sink:{n:'Pia',w:.34,d:.46,h:.01,y:.9,u:'h'},cook:{n:'Cooktop',w:.34,d:.46,h:.01,y:.9,u:'e'},splash:{n:'Janela',w:1,d:.01,h:.55,y:.9},shelf:{n:'Prateleira',w:.6,d:.25,h:.12,y:1,},shower:{n:'Chuveiro',w:.22,d:.22,h:.35,y:1.5,u:'h'},cushion:{n:'Almofada',w:.45,d:.45,h:.12,y:.5},pillow:{n:'Travesseiro',w:.6,d:.4,h:.15,y:.5},tv:{n:'Televisão',w:.7,d:.06,h:.42,y:1.2,u:'e'},skylight:{n:'Claraboia',w:.5,d:.5,h:.1,y:1.912},canal:{n:'Canaleta (dentro da parede)',w:.04,d:.02,h:1.9,y:0},solar:{n:'Placa Solar',w:1.5,d:.68,h:.04,y:1.95,u:'e'},door:{n:'Porta',w:.7,d:.05,h:1.85,y:0},skeleton:{n:'Esqueleto',w:.5,d:.28,h:1.75,y:0},dog:{n:'Cachorro',w:.28,d:.62,h:.5,y:0},cat:{n:'Gata',w:.22,d:.4,h:.23,y:0},potty:{n:'Porta-pote',w:.34,d:.4,h:.43,y:0,u:'h'},bat:{n:'Bateria LiFePO4 12V 100Ah',w:.33,d:.17,h:.22,y:0,u:'e'},
+var TYPES={base:{n:'Armário baixo',w:.6,d:.6,h:.9,y:0},tower:{n:'Torre',w:.6,d:.6,h:2.1,y:0},upper:{n:'Armário aéreo',w:.6,d:.35,h:.6,y:1.45},sink:{n:'Pia',w:.34,d:.46,h:.01,y:.9,u:'h'},cook:{n:'Cooktop',w:.34,d:.46,h:.01,y:.9,u:'e'},splash:{n:'Janela',w:1,d:.01,h:.55,y:.9},shelf:{n:'Prateleira',w:.6,d:.25,h:.12,y:1,},shower:{n:'Chuveiro',w:.22,d:.22,h:.35,y:1.5,u:'h'},cushion:{n:'Almofada',w:.45,d:.45,h:.12,y:.5},pillow:{n:'Travesseiro',w:.6,d:.4,h:.15,y:.5},tv:{n:'Televisão',w:.7,d:.06,h:.42,y:1.2,u:'e'},skylight:{n:'Claraboia',w:.5,d:.5,h:.1,y:2.146},canal:{n:'Canaleta (dentro da parede)',w:.04,d:.02,h:2.146,y:0},solar:{n:'Placa Solar',w:1.5,d:.68,h:.04,y:2.192,u:'e'},door:{n:'Porta',w:.7,d:.05,h:1.85,y:0},skeleton:{n:'Esqueleto',w:.5,d:.28,h:1.75,y:0},dog:{n:'Cachorro',w:.28,d:.62,h:.5,y:0},cat:{n:'Gata',w:.22,d:.4,h:.23,y:0},potty:{n:'Porta-pote',w:.34,d:.4,h:.43,y:0,u:'h'},bat:{n:'Bateria LiFePO4 12V 100Ah',w:.33,d:.17,h:.22,y:0,u:'e'},
   bat200:{n:'Bateria LiFePO4 12V 200Ah',w:.53,d:.18,h:.21,y:0,u:'e'},inv:{n:'Inversor 1000W 12V',w:.31,d:.08,h:.19,y:.5,u:'e'},mppt:{n:'Controlador de carga MPPT',w:.2,d:.08,h:.15,y:.5,u:'e'},dcdc:{n:'Carregador DC-DC',w:.2,d:.08,h:.15,y:.5,u:'e'},quadro:{n:'Quadro de distribuição',w:.3,d:.1,h:.25,y:.5,u:'e'},
   tklimpa:{n:'Caixa de água limpa 80L',w:1.16,d:.45,h:.17,y:0,u:'h'},tkcinza:{n:'Caixa de água cinza',w:.9,d:.4,h:.2,y:0,u:'h'},tknegra:{n:'Caixa de água negra',w:.9,d:.4,h:.2,y:0,u:'h'},pump:{n:'Bomba pressurizadora 12V',w:.21,d:.13,h:.11,y:0,u:'h'},heater:{n:'Aquecedor de água a gás',w:.45,d:.14,h:.3,y:.5,u:'h'},boiler:{n:'Boiler automotivo 10L',w:.51,d:.45,h:.3,y:0,u:'h'},filter:{n:'Filtro de entrada',w:.12,d:.12,h:.3,y:0,u:'h'}};
 var TIPOS=['Infraestrutura','Elétrica','Hidráulica','Móvel','Eletrodoméstico','Segurança'],COMODOS=['Geral','Cozinha','Banheiro','Cabine','Quarto','Sala','Externo','Garagem','Usina'];
@@ -256,7 +256,7 @@ function ucat(it){return (TYPES[it.t]||{}).u||''}
 var uid=0,items=[],RW=3.1,RD=1.78,RH=1.9,WT={l:0,b:0,r:0,f:0,fl:0,ce:0},WALL_SIDES=['b','f','l','r'],WALL_NAMES={b:'Esquerda',f:'Direita',l:'Fundo',r:'Cabine'},WALL_DEFAULT=[{n:'Manta térmica',cm:2.5,c:'#72b7b0',fn:'isolamento',on:1},{n:'Ripa / espaço técnico',cm:2,c:'#d8ab62',fn:'passagem_técnica',on:1},{n:'Painel de acabamento',cm:.6,c:'#d18d55',fn:'acabamento',on:1}],WALLS={},wallSide='b',wv=1,wfun=1,whl={},sel=null,ms=[],wl={l:0,b:0,r:0,f:0},ru=0,dmo=1,ly='',lv={i:1,x:0,e:0,h:0},XT=['canal','solar','skylight'],xo=0,xs=null,xm=0,mz=[],xt=1,xa=.28,md=0,mp=null,mc=null,pk=null,msn=1,UT={e:[],h:[]},UM2={e:10,h:10},ot=0,oa=.22,um=0,ucur=[],uA=null,selU=null,uS=[],usn=1;
 function mk(t,x,z,o){var T=TYPES[t],it={id:++uid,t:t,n:T.n,x:x,z:z,w:T.w,d:T.d,h:T.h,y:T.y,f:'z',top:'b',pal:0};for(var k in o)it[k]=o[k];return it}
 function defaults(){
-  uid=0;RW=3.10;RD=1.78;RH=1.90;WT=cleanWT(null);
+  uid=0;RW=3.134;RD=1.78;RH=2.146;WT=cleanWT(null);
   wl={l:1,b:1,r:1,f:1};WALLS={};WALL_SIDES.forEach(function(k){WALLS[k]=cloneLayers(WALL_DEFAULT)});ru=0;
   items=[
     mk('base',2.5,0,{n:'Armário baixo',w:0.6,d:1.75,h:0.5,y:0,f:'z',top:'b',pal:0}),
@@ -277,8 +277,8 @@ function defaults(){
     mk('base',0.55,1.15,{n:'Divisória Banho (cópia)',w:0.05,d:0.35,h:1.9,y:0,f:'z',top:'b',pal:0}),
     mk('base',0.55,0,{n:'Divisória Banho (cópia)',w:0.05,d:0.25,h:1.55,y:0.35,f:'z',top:'b',pal:0}),
     mk('base',0.2,0.4,{n:'Divisória Banho (cópia)',w:0.05,d:0.45,h:1.9,y:0,f:'z',top:'b',pal:0,rot:[0,90,0]}),
-    mk('solar',1.6,0,{n:'Placa Solar',w:1.5,d:1.78,h:0.04,y:1.95,f:'z'}),
-    mk('skylight',0.7,1.15,{n:'Claraboia',w:0.5,d:0.5,h:0.1,y:1.912,f:'z'}),
+    mk('solar',1.6,0,{n:'Placa Solar',w:1.5,d:1.78,h:0.04,y:2.192,f:'z'}),
+    mk('skylight',0.7,1.15,{n:'Claraboia',w:0.5,d:0.5,h:0.1,y:2.146,f:'z'}),
     mk('door',0.3,0.85,{n:'Porta',w:0.5,d:0.05,h:1.85,y:0,f:'z',pal:0,rot:[0,90,0]}),
     mk('base',0.55,0.25,{n:'Divisória Banho (cópia)',w:0.05,d:0.35,h:1.9,y:0,f:'z',top:'b',pal:0}),
     mk('skeleton',2.6,0.75,{n:'Esqueleto',w:0.5,d:0.28,h:1.7,y:-0.2,f:'z',rot:[-90,0,0]}),
@@ -289,6 +289,7 @@ function defaults(){
   ];
   sel=null;
 }
+function migManual(){var oR=RH;if(Math.abs(RW-3.1)<.006)RW=3.134;if(Math.abs(RH-1.9)<.006)RH=2.146;var dK=.242;items.forEach(function(i){if((i.t==='skylight'||i.t==='solar')&&i.y>=1.85&&i.y<2.1)i.y=Math.round((i.y+(i.t==='solar'?dK:.234))*1000)/1000;if(i.t==='canal'&&Math.abs(i.h-oR)<.011&&i.y<.011)i.h=RH})}
 function cloneLayers(a){return JSON.parse(JSON.stringify(a))}
 function cleanLayers(a){if(!Array.isArray(a)||!a.length)return cloneLayers(WALL_DEFAULT);return a.slice(0,12).map(function(x){return {n:String(x.n||'Camada'),cm:Math.max(0,Math.min(30,+x.cm||0)),c:/^#[0-9a-f]{6}$/i.test(x.c||'')?x.c:'#b7a48c',fn:['isolamento','passagem_técnica','acabamento'].indexOf(x.fn)>=0?x.fn:'isolamento',on:x.on===false?0:1}})}
 function wallTotal(k){return (WALLS[k]||[]).reduce(function(a,x){return a+x.cm/100},0)}
@@ -297,13 +298,13 @@ var iso='',isoLv=null,wS=[],lcn=0,isoP=0;
 var UNR=1,CN=[],wsh={},pnl={t:'ripado',c:'#c98f55'},acut=1,WG={},SG=null;function wk(k){return iso?(k===iso?1:0):(wsh[k]?0:1)}
 var isoSet=null;
 var AB=null,lastIJ='';
-try{var s=JSON.parse(localStorage.getItem('cozinha-van-v3')||'null');if(s&&s.items){if(s.ab&&isFinite(s.ab.x0)&&isFinite(s.ab.z1)&&isFinite(s.ab.y1))AB=s.ab;items=s.items;items.forEach(function(i){if(/^Revestimento/.test(i.n))i.n=i.n.replace('Revestimento','Janela')});RW=s.RW;RD=s.RD;RH=s.RH||1.9;WT=cleanWT(s.WT);if(s.walls){WALLS={};WALL_SIDES.forEach(function(k){WALLS[k]=cleanLayers(s.walls[k])})}else{WALLS={};WALL_SIDES.forEach(function(k){var old=(s.WT&&+s.WT[k])||0;WALLS[k]=cloneLayers(WALL_DEFAULT);var total=5.1;if(old>0)WALLS[k].forEach(function(x){x.cm=x.cm/total*old*100})})}if(s.wv!=null)wv=s.wv?1:0;if(s.fv!=null)wfun=s.fv?1:0;if(s.wsh&&typeof s.wsh==='object')wsh=s.wsh;if(s.pnl&&s.pnl.t&&/^#[0-9a-f]{6}$/i.test(s.pnl.c||''))pnl=s.pnl;if(s.ac!=null)acut=s.ac?1:0;if(s.unr>0)UNR=s.unr;if(Array.isArray(s.cn))CN=s.cn.filter(function(c){return c&&WALL_NAMES[c.k]&&(c.o==='v'||c.o==='h')&&isFinite(c.p)});if(s.hl&&typeof s.hl==='object')whl=s.hl;items.forEach(function(i){if(i.pal==null)i.pal=s.pal||0});uid=items.reduce(function(a,i){return Math.max(a,i.id)},0);if(s.wl)wl=s.wl;if(s.lv)lv=cleanLV(s.lv);else if(s.ly)lv=({i:{i:1,x:0,e:0,h:0},x:{i:0,x:1,e:0,h:0},a:{i:1,x:1,e:0,h:0},e:{i:0,x:0,e:1,h:0},h:{i:0,x:0,e:0,h:1}})[s.ly]||lv;syncLy(s.ue);if(s.mz)mz=s.mz;if(s.ut&&s.ut.e&&s.ut.h){var okU=function(l){return l&&l.c&&l.a!=null&&l.b!=null&&l.p};UT={e:s.ut.e.filter(okU),h:s.ut.h.filter(okU)}}if(s.ot!=null)ot=s.ot?1:0;if(s.oa)oa=s.oa;if(s.xt!=null)xt=s.xt;if(s.xa)xa=s.xa;if(s.xo!=null)xo=s.xo;if(s.ru!=null)ru=s.ru?1:0}else defaults()}catch(e){defaults()}
+try{var s=JSON.parse(localStorage.getItem('cozinha-van-v3')||'null');if(s&&s.items){if(s.ab&&isFinite(s.ab.x0)&&isFinite(s.ab.z1)&&isFinite(s.ab.y1))AB=s.ab;items=s.items;items.forEach(function(i){if(/^Revestimento/.test(i.n))i.n=i.n.replace('Revestimento','Janela')});RW=s.RW;RD=s.RD;RH=s.RH||1.9;WT=cleanWT(s.WT);if(s.walls){WALLS={};WALL_SIDES.forEach(function(k){WALLS[k]=cleanLayers(s.walls[k])})}else{WALLS={};WALL_SIDES.forEach(function(k){var old=(s.WT&&+s.WT[k])||0;WALLS[k]=cloneLayers(WALL_DEFAULT);var total=5.1;if(old>0)WALLS[k].forEach(function(x){x.cm=x.cm/total*old*100})})}if(s.wv!=null)wv=s.wv?1:0;if(s.fv!=null)wfun=s.fv?1:0;if(s.wsh&&typeof s.wsh==='object')wsh=s.wsh;if(s.pnl&&s.pnl.t&&/^#[0-9a-f]{6}$/i.test(s.pnl.c||''))pnl=s.pnl;if(s.ac!=null)acut=s.ac?1:0;if(s.unr>0)UNR=s.unr;if(Array.isArray(s.cn))CN=s.cn.filter(function(c){return c&&WALL_NAMES[c.k]&&(c.o==='v'||c.o==='h')&&isFinite(c.p)});if(s.hl&&typeof s.hl==='object')whl=s.hl;items.forEach(function(i){if(i.pal==null)i.pal=s.pal||0});uid=items.reduce(function(a,i){return Math.max(a,i.id)},0);if(s.wl)wl=s.wl;if(s.lv)lv=cleanLV(s.lv);else if(s.ly)lv=({i:{i:1,x:0,e:0,h:0},x:{i:0,x:1,e:0,h:0},a:{i:1,x:1,e:0,h:0},e:{i:0,x:0,e:1,h:0},h:{i:0,x:0,e:0,h:1}})[s.ly]||lv;syncLy(s.ue);if(s.mz)mz=s.mz;if(s.ut&&s.ut.e&&s.ut.h){var okU=function(l){return l&&l.c&&l.a!=null&&l.b!=null&&l.p};UT={e:s.ut.e.filter(okU),h:s.ut.h.filter(okU)}}if(s.ot!=null)ot=s.ot?1:0;if(s.oa)oa=s.oa;if(s.xt!=null)xt=s.xt;if(s.xa)xa=s.xa;if(s.xo!=null)xo=s.xo;if(s.ru!=null)ru=s.ru?1:0;if(!s.mv20)migManual()}else defaults()}catch(e){defaults()}
 if(!AB)AB=UB();lastIJ=JSON.stringify(items);
 var hist=[],redoS=[],last='';
 function ser(){return JSON.stringify({items:items,RW:RW,RD:RD,RH:RH,WT:WT,walls:WALLS,UT:UT,ab:AB})}
 last=ser();
 function commit(){var c=ser();if(c!==last){hist.push(last);if(hist.length>100)hist.shift();redoS=[];last=c}}
-function save(){syncWallWT();var ij=JSON.stringify(items);if(ij!==lastIJ){AB=UB();lastIJ=ij}commit();try{localStorage.setItem('cozinha-van-v3',JSON.stringify({ab:AB,items:items,RW:RW,RD:RD,RH:RH,WT:WT,walls:WALLS,wv:wv,fv:wfun,hl:whl,wsh:wsh,pnl:pnl,ac:acut,unr:UNR,cn:CN,wl:wl,ru:ru,lv:lv,ue:ly,xo:xo,xm:xm,xs:xs,mz:mz,ut:UT,ot:ot,oa:oa,xt:xt,xa:xa}))}catch(e){}}
+function save(){syncWallWT();var ij=JSON.stringify(items);if(ij!==lastIJ){AB=UB();lastIJ=ij}commit();try{localStorage.setItem('cozinha-van-v3',JSON.stringify({ab:AB,items:items,RW:RW,RD:RD,RH:RH,WT:WT,walls:WALLS,wv:wv,fv:wfun,hl:whl,wsh:wsh,pnl:pnl,ac:acut,unr:UNR,cn:CN,wl:wl,ru:ru,lv:lv,ue:ly,xo:xo,xm:xm,xs:xs,mz:mz,ut:UT,ot:ot,oa:oa,xt:xt,xa:xa,mv20:1}))}catch(e){}}
 
 var PAL=[{body:0xf3eee4,splash:0x9db4bf,wall:0xe8dfcf,wood:0},{body:0x9fb39a,splash:0xdfe8da,wall:0xf1ece0,wood:0},{body:0xffffff,splash:0xe9c48f,wall:0xe6d3b4,wood:1}];
 var el=$('c'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50);
@@ -668,7 +669,7 @@ function rebuild(){
   if(sel!==null)ms=[];ms=ms.filter(function(i){return find(i)});if(ms.length<2){if(ms.length===1&&sel===null)sel=ms[0];ms=[]}
   
   buildRoom();clear(root);groups={};items.forEach(function(it){var g=buildItem(it);groups[it.id]=g;root.add(g)});
-  setMarks(find(sel));buildHandles(find(sel));buildDims();buildExt();if(iso)isoTgt();else if(!lv.x)tgt.set(RW/2,.9,RD/2);else tgt.set(2.4,.3,K.ZC);place();applyLy();save();ui();uiX();
+  setMarks(find(sel));buildHandles(find(sel));buildDims();buildExt();if(iso)isoTgt();else if(!lv.x)tgt.set(RW/2,.9,RD/2);else tgt.set(K.XM,.3,K.ZC);place();applyLy();save();ui();uiX();
 }
 // interface
 var tp=$('tp');Object.keys(TYPES).forEach(function(k){var o=document.createElement('option');o.value=k;o.textContent=TYPES[k].n;tp.appendChild(o)});
@@ -992,9 +993,9 @@ el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
 el.addEventListener('wheel',function(e){e.preventDefault();rad=Math.min(9,Math.max(2.5,rad+e.deltaY*.004));place()},{passive:false});
 addEventListener('resize',size);
 
-// ===== camada externa: Renault Master L2H2 (fixa) =====
-var K={A:1.912,B:3.214,C:.537,D:1.099,E:1.8,F:1.874,G:1.515,H:1.282,I:1.764,J:1.382,EW:1.904,LT:5.048,HT:2.48,WB:3.078,FO:.93,ZC:.882,YB:-.3,XB:-.13,XR:-.07,XD:1.55,XE:3.4,AH:.32,WR:.34};
-K.tr=K.HT-K.C-K.A;K.YT=K.A+K.tr;K.G0=-K.C;K.XF=K.XB+K.LT;K.xf=K.XF-K.FO;K.xr=K.xf-K.WB;K.ZL=K.ZC-K.EW/2;K.ZR=K.ZC+K.EW/2;K.z0=K.ZC-K.I/2;K.z1=K.ZC+K.I/2;K.yc=K.G0+K.WR;
+// ===== camada externa: Renault Master média, teto alto (fixa; medidas do manual, v20) =====
+var K={A:2.146,B:3.134,C:.537,D:1.099,E:1.8,F:1.874,G:1.515,H:1.282,I:1.764,J:1.382,EW:1.904,LT:5.399,HT:2.722,WB:3.578,FO:.862,ZC:.882,YB:-.3,XB:-.13,XR:-.07,XD:1.55,XE:3.32,AH:.32,WR:.34};
+K.tr=K.HT-K.C-K.A;K.YT=K.A+K.tr;K.G0=-K.C;K.XF=K.XB+K.LT;K.xf=K.XF-K.FO;K.xr=K.xf-K.WB;K.ZL=K.ZC-K.EW/2;K.ZR=K.ZC+K.EW/2;K.z0=K.ZC-K.I/2;K.z1=K.ZC+K.I/2;K.yc=K.G0+K.WR;K.XM=(K.XB+K.XF)/2;
 var V3=THREE.Vector3,xg=new THREE.Group(),xdg=new THREE.Group(),xl=[],xlC={};scene.add(xg,xdg);
 var PARTS=[['teto','Teto'],['esq','Parede esquerda'],['dir','Parede direita'],['lat','Porta lateral corrediça'],['tras','Portas traseiras'],['piso','Piso e chassi'],['roda','Caixas de roda'],['cab','Cabine, capô e rodas']];
 var XDIMS=(function(k){return{
@@ -1061,7 +1062,7 @@ function buildExt(){
     var me=new THREE.Mesh(xext(s,k.EW),m(WH));me.position.z=k.ZL;g.add(me);
     var ax=k.XF-.918,ay=1.35,bx=k.XF-.55,by=.5,dx=bx-ax,dy=by-ay,ln=Math.hypot(dx,dy),ws=new THREE.Mesh(new THREE.BoxGeometry(ln,.012,k.EW-.2),m(GL));
     ws.position.set((ax+bx)/2-dy/ln*.006,(ay+by)/2+dx/ln*.006,k.ZC);ws.rotation.z=Math.atan2(dy,dx);g.add(ws);
-    box(g,3.55,3.95,.85,1.3,k.ZL-.006,k.ZL+.006,m(GL));box(g,3.55,3.95,.85,1.3,k.ZR-.006,k.ZR+.006,m(GL));
+    box(g,k.XF-1.368,k.XF-.968,.85,1.3,k.ZL-.006,k.ZL+.006,m(GL));box(g,k.XF-1.368,k.XF-.968,.85,1.3,k.ZR-.006,k.ZR+.006,m(GL));
     box(g,k.XF-.06,k.XF+.02,k.YB,-.12,k.ZL+.02,k.ZR-.02,m(DK));
     [-1,1].forEach(function(sg){box(g,k.XF-.03,k.XF+.004,-.08,.05,k.ZC+sg*.55,k.ZC+sg*.85,m(0xfff2c0));
       [k.xr,k.xf].forEach(function(x){var w=new THREE.Mesh(new THREE.CylinderGeometry(k.WR,k.WR,.22,24),m(0x1b1b1b)),hb=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.24,16),m(0xbfc3c7));
@@ -1081,7 +1082,7 @@ $('ly').onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=
   if(!n.i&&!n.x&&!n.e&&!n.h){flash('Mantenha ao menos uma camada ligada.');return}
   finU();um=0;clear(upg);el.style.cursor=md?'crosshair':'grab';
   var vx=!!lv.x;lv=n;syncLy((k==='e'||k==='h')&&n[k]?k:undefined);var f=selU&&findU(selU);if(f&&!lv[f.k])selU=null;
-  if(vx!==!!lv.x){if(!lv.x){tgt.set(RW/2,.9,RD/2);rad=5.2}else{tgt.set(2.4,.3,K.ZC);rad=7.5}}
+  if(vx!==!!lv.x){if(!lv.x){tgt.set(RW/2,.9,RD/2);rad=5.2}else{tgt.set(K.XM,.3,K.ZC);rad=7.5}}
   rebuild();drawU()};
 $('uty').onclick=function(e){var b=e.target.closest('button');if(!b)return;finU();um=0;clear(upg);el.style.cursor=md?'crosshair':'grab';ly=b.dataset.t;selU=null;ui();drawU()};
 $('xsel').onchange=function(){xs=this.value||null;buildExt();place();save();uiX()};
