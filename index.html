@@ -72,7 +72,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 </style>
 </head>
 <body>
-<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v24</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
+<header><h1>Editor 3D da cozinha da van <small style="font-weight:400;opacity:.6">v25</small></h1><p>Selecione um móvel e arraste para mover. Arraste as bolinhas laranja para esticar ou encurtar e a azul para mudar a altura. A verde, logo abaixo da azul, sobe e desce a peça (o giro fica nos campos do painel). Arraste o fundo para girar a planta, ou use as teclas , (esquerda) e . (direita).</p></header>
 <main>
 <div id="edg" hidden role="dialog" aria-label="Diagrama elétrico"><div class="card"><div class="hd"><b>⚡ Diagrama elétrico</b><button id="edsv">Baixar SVG</button><button id="edx" class="p">Fechar</button></div><div class="bd" id="edb"></div><div class="ft" id="edf"></div></div></div>
 <div id="c" aria-label="Modelo 3D da cozinha"><div id="isob" hidden><span id="isobt"></span><button id="isoback" class="p">Ver tudo</button></div></div>
@@ -207,7 +207,7 @@ details.adv>summary{cursor:pointer;padding:8px 0;font-size:.78rem;color:var(--mu
 <label id="u_al">Proteção (A)<input type="number" id="u_a" min="0" max="400" step="1"></label>
 <label id="u_pl">Ligação<select id="u_p"><option value="dc">DC + e −</option><option value="p">Só positivo</option><option value="n">Só negativo</option><option value="ac">AC 220 V</option></select></label>
 </div>
-<div class="row"><button id="uinv">Inverter sentido</button><button id="udel" class="dn">Excluir conector</button></div>
+<div class="row"><button id="urr" title="Recalcula o caminho pelos vãos, canaletas e espaço técnico">↻ Refazer rota</button><button id="uinv">Inverter sentido</button><button id="udel" class="dn">Excluir conector</button></div>
 </div>
 <div class="row"><button id="uca" class="dn">Apagar todos</button></div>
 <h2>Lista de material <button class="hp" aria-label="Ajuda" aria-expanded="false" title="Ajuda">?</button></h2>
@@ -1317,7 +1317,7 @@ function cnMk(k,o,p){var W=.04,it;if(k==='b'||k==='f')it=o==='v'?mk('canal',p-W/
 function drawCanals(){return;var cx=connOn();
   CN.forEach(function(c){var m=cx?new THREE.MeshBasicMaterial({color:0x9aa7b2,transparent:true,opacity:.7,depthTest:false,depthWrite:false}):new THREE.MeshStandardMaterial({color:0x7d8a96,roughness:.5}),ed=new THREE.LineBasicMaterial({color:0x3c4650});if(!wk(c.k))return;var b=cnBox(c);if(!b)return;b=b.slice();b[0]=Math.max(0,b[0]);b[1]=Math.min(RW,b[1]);b[4]=Math.max(0,b[4]);b[5]=Math.min(RD,b[5]);SG=WG[c.k]||null;slab(b[0],b[1],b[2],b[3],b[4],b[5],m,ed);SG=null})}
 function fullCanal(A,B){var cr=canalRoute(A,B);if(!cr)return null;var a0=toCav(ctr(A)),b0=toCav(ctr(B)),s1=a0?route(a0,cr[0],.02):null,s2=b0?route(cr[cr.length-1],b0,.02):null,P=[];
-  if(a0&&s1){P.push(a0);P=P.concat(s1)}else P.push(cr[0]);P=P.concat(cr.slice(1));if(s2)P=P.concat(s2);return dd2(P)}
+  if(a0&&!s1)return null;if(b0&&!s2)return null;if(a0&&s1){P.push(a0);P=P.concat(s1)}else P.push(cr[0]);P=P.concat(cr.slice(1));if(s2)P=P.concat(s2);return dd2(P)}
 function inCanal(p){var e=.045;return canals().some(function(q){var b=q.b;return p[0]>=b[0]-e&&p[0]<=b[1]+e&&p[1]>=b[2]-e&&p[1]<=b[3]+e&&p[2]>=b[4]-e&&p[2]<=b[5]+e})}
 function okP(p){return inCav(p)||inCanal(p)}
 function farU(A,B){var a=ctr(A),b=ctr(B);return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])>UNR}
@@ -1336,7 +1336,7 @@ function canalRoute(A,B){var C=canals();if(!C.length)return null;var a=ctr(A),b=
   for(;;){var u=-1;for(i=0;i<N.length;i++)if(!done[i]&&dist[i]<1e9&&(u<0||dist[i]<dist[u]))u=i;if(u<0)break;done[u]=true;adj[u].forEach(function(e){if(dist[u]+e[1]<dist[e[0]]){dist[e[0]]=dist[u]+e[1];prev[e[0]]=u}})}
   var best=-1,bc=1e9;Object.keys(tc).forEach(function(k){k=+k;if(dist[k]+tc[k]<bc){bc=dist[k]+tc[k];best=k}});if(best<0)return null;
   var ch=[],c=best;while(c>=0){ch.unshift(N[c].p.map(function(x){return Math.round(x*1e4)/1e4}));c=prev[c]}return dd2(ch)}
-function routeValid(l){if(!l||!l.p||!l.p.length)return false;for(var i=0;i<l.p.length;i++){if(!okP(l.p[i]))return false;if(i){var a=l.p[i-1],b=l.p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(2,Math.ceil(L/.02)),k;for(k=0;k<=n;k++){var t=k/n;if(!okP([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]))return false}}}var A=find(l.a),B=find(l.b);if(A&&B&&farU(A,B)&&!l.p.some(inCanal))return false;return true}
+function routeValid(l){if(!l||!l.p||!l.p.length)return false;for(var i=0;i<l.p.length;i++){if(!okP(l.p[i]))return false;if(i){var a=l.p[i-1],b=l.p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]),n=Math.max(2,Math.ceil(L/.02)),k;for(k=0;k<=n;k++){var t=k/n;if(!okP([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]))return false}}}var A=find(l.a),B=find(l.b);if(A&&B&&farU(A,B)&&!l.p.some(inCanal))return false;if(A&&B){var p0=l.p[0],p1=l.p[l.p.length-1],q0=onBox(A,p0),q1=onBox(B,p1);if(Math.hypot(p0[0]-q0[0],p0[1]-q0[1],p0[2]-q0[2])>.35||Math.hypot(p1[0]-q1[0],p1[1]-q1[1],p1[2]-q1[2])>.35)return false}return true}
 function drawU(){uS=[];['e','h'].forEach(function(k){clear(ug[k]);UT[k].forEach(function(l){var P=polyOf(l);if(!P)return;if(iso&&!inWall(l,iso))return;var ok=routeValid(l),on=l.c===selU;drawPath(ug[k],P,ok?(on?0xffffff:UC[k]):0xff2d2d,1,on?.009:.006,l.c);
     var tot=plen(P),acc=0,mid=P[0],i;for(i=1;i<P.length;i++){var sg=plen([P[i-1],P[i]]);if(acc+sg>=tot/2){var t=sg?(tot/2-acc)/sg:0;mid=[P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t,P[i-1][2]+(P[i][2]-P[i-1][2])*t];break}acc+=sg}
     var sp=new THREE.Sprite(ulbl((ok?'':'⚠ ')+l.c+' · '+f2(plen(P)),!ok?'#ff5b4d':on?'#ffffff':(k==='e'?'#ffc933':'#6cc0ff')));sp.position.set(mid[0],mid[1]+.06,mid[2]);sp.renderOrder=15;sp.userData.b=[.4,.1,1];ug[k].add(sp);uS.push(sp);mscale(sp)})});
@@ -1352,7 +1352,15 @@ function dog(P,Q,st){if(segOK(P,Q,st))return [Q];var best=null;
   [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].forEach(function(o){var cur=P.slice(),pts=[],ok=true;
     o.forEach(function(ax){if(!ok||Math.abs(Q[ax]-cur[ax])<1e-6)return;var nx=cur.slice();nx[ax]=Q[ax];if(!segOK(cur,nx,st)){ok=false;return}pts.push(nx);cur=nx});
     if(ok&&(!best||plen([P].concat(pts))<plen([P].concat(best))))best=pts});return best}
-function route(P,Q,st){var d=dog(P,Q,st);if(d)return d;
+function routeG(P,Q){var S=cavSlabs(),e=1e-4,N=[P,Q],i,j;function inS(p,b){return p[0]>=b[0]-e&&p[0]<=b[1]+e&&p[1]>=b[2]-e&&p[1]<=b[3]+e&&p[2]>=b[4]-e&&p[2]<=b[5]+e}
+  for(i=0;i<S.length;i++)for(j=i+1;j<S.length;j++){var a=S[i].b,b=S[j].b,lo=[0,1,2].map(function(k){return Math.max(a[k*2],b[k*2])}),hi=[0,1,2].map(function(k){return Math.min(a[k*2+1],b[k*2+1])});if(lo.every(function(v,k){return v<=hi[k]+e}))N.push(lo.map(function(v,k){return Math.round((v+hi[k])/2*1e4)/1e4}))}
+  var M=N.map(function(p){var r=[];S.forEach(function(s,k){if(inS(p,s.b))r.push(k)});return r});if(!M[0].length||!M[1].length)return null;
+  var n=N.length,dist=[],prev=[],done=[],u,k;for(i=0;i<n;i++){dist[i]=1e9;prev[i]=-1;done[i]=false}dist[0]=0;
+  function share(x,y){return M[x].some(function(q){return M[y].indexOf(q)>=0})}
+  for(;;){u=-1;for(i=0;i<n;i++)if(!done[i]&&dist[i]<1e9&&(u<0||dist[i]<dist[u]))u=i;if(u<0||u===1)break;done[u]=true;for(k=0;k<n;k++){if(done[k]||!share(u,k))continue;var w=Math.abs(N[k][0]-N[u][0])+Math.abs(N[k][1]-N[u][1])+Math.abs(N[k][2]-N[u][2]);if(dist[u]+w<dist[k]){dist[k]=dist[u]+w;prev[k]=u}}}
+  if(prev[1]<0)return null;var ch=[],c=1;while(c>=0){ch.unshift(c);c=prev[c]}var out=[],cur=N[0];
+  ch.slice(1).forEach(function(x){var t=N[x],o=[1,0,2],q=cur.slice();o.forEach(function(ax){if(Math.abs(t[ax]-q[ax])>1e-6){q=q.slice();q[ax]=t[ax];out.push(q)}});cur=t});return out.length?dd2([P].concat(out)).slice(1):[Q]}
+function route(P,Q,st){var d=dog(P,Q,st);if(d)return d;var g=routeG(P,Q);if(g)return g;
   var u=UB(),xs=[(K.XR+u.x0)/2,(u.x1+K.XE)/2],ys=[(FLO+u.y0)/2,(u.y1+K.YT)/2],zs=[(K.ZL+u.z0)/2,(u.z1+K.ZR)/2],N=[P,Q],i,j,k;
   xs.forEach(function(x){ys.forEach(function(y){zs.forEach(function(z){var c=[x,y,z];if(inCav(c))N.push(c)})})});
   var n=N.length,dist=[],prev=[],done=[],E={};
@@ -1377,7 +1385,7 @@ function hoverU(e){cast(e);clear(upg);var oid=uObj();
   if(uA===null){if(oid)udot(upg,ctr(find(oid)),.03,umat(0xffffff,.55));return}
   var A=find(uA);if(!A)return;var last=ucur.length?ucur[ucur.length-1]:toCav(ctr(A)),to,T2=null;
   if(oid&&oid!==uA){T2=find(oid);to=toCav(ctr(T2));udot(upg,ctr(T2),.03,umat(0xffffff,.55));
-    if(farU(A,T2)){var cr=fullCanal(A,T2);if(cr){var CP=[onBox(A,cr[0])].concat(cr,[onBox(T2,cr[cr.length-1])]);drawPath(upg,CP,UC[ly],.55,.006);$('uh').textContent='Conectar a “'+T2.n+'” pela canaleta: '+fm(plen(CP))}else{drawPath(upg,[ctr(A),ctr(T2)],0xff2d2d,.7,.006);$('uh').textContent='⚠ “'+T2.n+'” está a mais de '+Math.round(UNR*100)+' cm: o caminho precisa passar por uma canaleta. Adicione canaletas na parede (seção Canaletas) ou ligue “Usar vãos para fios e tubos” na camada Externa.'}return}}
+    if(farU(A,T2)){var cr=null;if(ucur.length){var rr=route(ucur[ucur.length-1],to,.02);if(rr){var cc=dd2(ucur.concat(rr));if(cc.some(inCanal))cr=cc}}if(!cr)cr=fullCanal(A,T2);if(cr){var CP=[onBox(A,cr[0])].concat(cr,[onBox(T2,cr[cr.length-1])]);drawPath(upg,CP,UC[ly],.55,.006);$('uh').textContent='Conectar a “'+T2.n+'” pela canaleta: '+fm(plen(CP))}else{drawPath(upg,[ctr(A),ctr(T2)],0xff2d2d,.7,.006);$('uh').textContent='⚠ “'+T2.n+'” está a mais de '+Math.round(UNR*100)+' cm: o caminho precisa passar por uma canaleta. Adicione canaletas na parede (seção Canaletas) ou ligue “Usar vãos para fios e tubos” na camada Externa.'}return}}
   else{to=uPoint();if(!to)return;udot(upg,to,.014,umat(0xffffff,.8))}
   var r=route(last,to,.02);
   if(r){var P=[last].concat(r);drawPath(upg,P,UC[ly],.55,.006);$('uh').textContent=(T2?'Conectar a “'+T2.n+'”: ':'Próximo trecho: ')+fm(plen(P))+' · dentro das paredes até aqui: '+fm(plen(dd2(ucur.concat(r))))}
@@ -1391,7 +1399,7 @@ function pickU(e){cast(e);var oid=uObj();
     var r=route(l,p,.01);if(!r){flash('Não há caminho dentro das paredes até esse ponto. Marque um ponto intermediário.');return}ucur=ucur.concat(r)}
   clear(upg);drawU();uiU()}
 function finishU(bid){var A=find(uA),B=find(bid);if(!A||!B)return;
-  if(farU(A,B)){var cr=fullCanal(A,B);if(!cr){flash('“'+B.n+'” está longe de “'+A.n+'” (mais de '+Math.round(UNR*100)+' cm): o fio ou cano precisa passar por uma canaleta. Adicione canaletas na parede (seção Canaletas) ou ligue “Usar vãos para fios e tubos” na camada Externa.');return}
+  if(farU(A,B)){var cr=null;if(ucur.length){var rr=route(ucur[ucur.length-1],toCav(ctr(B)),.01);if(rr){var cc=dd2(ucur.concat(rr));if(cc.some(inCanal))cr=cc}}if(!cr)cr=fullCanal(A,B);if(!cr){flash('“'+B.n+'” está longe de “'+A.n+'” (mais de '+Math.round(UNR*100)+' cm): o fio ou cano precisa passar por uma canaleta. Adicione canaletas na parede (seção Canaletas) ou ligue “Usar vãos para fios e tubos” na camada Externa.');return}
     var code0=nextCode(ly);UT[ly].push({c:code0,a:uA,b:bid,p:cr,nm:'',via:'c'});uA=null;ucur=[];selU=code0;clear(upg);drawU();uiU();save();flash('Conector '+code0+' criado pela canaleta: '+A.n+' → '+B.n+'.');return}
   var cur=ucur.slice();if(!cur.length)cur=[toCav(ctr(A))];
   var r=route(cur[cur.length-1],toCav(ctr(B)),.01);if(!r){flash('Não há caminho dentro das paredes até esse objeto. Marque um ponto intermediário.');return}
@@ -1420,6 +1428,7 @@ $('cnadd').onclick=function(){var k=$('cnk').value,o=$('cno').value,v=+$('cnp').
 $('cnl').addEventListener('click',function(e){var s2=e.target.closest('button[data-s]');if(s2){sel=+s2.dataset.s;rebuild();return}var b=e.target.closest('button[data-i]');if(!b)return;var id=+b.dataset.i;items=items.filter(function(i){return i.id!==id});if(sel===id)sel=null;rebuild();drawU();uiU()});$('unr').onchange=function(){var v=+this.value;if(isFinite(v)&&v>=10){UNR=v/100;drawU();save()}uiU()};
 $('usel').onchange=function(){selU=this.value||null;if(selU){sel=null;ms=[];rebuild()}else{drawU();uiU()}};
 $('u_n').onchange=function(){var f=findU(selU);if(f){f.l.nm=this.value.trim();save();uiU()}};
+$('urr').onclick=function(){var f=findU(selU);if(!f)return;var A=find(f.l.a),B=find(f.l.b);if(!A||!B)return;var p=null;if(farU(A,B))p=fullCanal(A,B);else{var a0=toCav(ctr(A)),b0=toCav(ctr(B)),r=a0&&b0?route(a0,b0,.01):null;if(r)p=dd2([a0].concat(r))}if(!p){flash('Não achei caminho pelos vãos, canaletas e espaço técnico. Desenhe de novo marcando pontos intermediários.');return}f.l.p=p;if(farU(A,B))f.l.via='c';drawU();uiU();save();flash('Rota de '+f.l.c+' refeita.')};
 $('uinv').onclick=function(){var f=findU(selU);if(f){var t=f.l.a;f.l.a=f.l.b;f.l.b=t;f.l.p=f.l.p.slice().reverse();drawU();uiU();save()}};
 $('udel').onclick=function(){var f=findU(selU);if(f){UT[f.k]=UT[f.k].filter(function(l){return l!==f.l});selU=null;drawU();uiU();save()}};
 $('uca').onclick=function(){finU();UT[ly]=[];selU=null;drawU();uiU();save();flash(UN[ly][0]+': conectores apagados.')};
